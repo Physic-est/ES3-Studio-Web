@@ -21,17 +21,17 @@ Nothing to install: just open the page. Your charts and files are never uploaded
 1. Click **Open chart folder** (in the middle or at the top left) and choose the song folder that contains the chart (`.mc`) → [Open and save](open-save.md)
 2. Place elements on the timeline on the left and adjust values in Properties at the bottom right → [Timeline](timeline.md) / [Properties and elements](properties.md)
 3. Check how it looks in the game with the preview at the top right and playback (Space)
-4. Click **Save** (Ctrl+S) to write `<chart name>_lane3d.ex` into the chart folder. Open the chart in the game to see it (when you opened a `.mcz` and in some other cases it is saved in the browser instead; export it from ▾ → [Open and save](open-save.md))
+4. Press **Ctrl+S** (or use the **Save** menu) to write `<chart name>_lane3d.ex` into the chart folder. Open the chart in the game to see it (when you opened a `.mcz` and in some other cases it is saved in the browser instead; export it from the Save menu → [Open and save](open-save.md))
 
 ## The screen
 
-| Area                             | What it shows                                                                                |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| Toolbar (top)                    | Open, save, playback and time; tap sound, beat snap, X snap; language, theme and help        |
-| Left: timeline                   | Time flows from bottom to top. Place elements in the Floor, Air, Trace, Camera and FX tracks |
-| Top right: preview               | A 3D view that runs the skin's own script. The chart's background image is shown too         |
-| Bottom right: properties         | Timing and values of the selected element                                                    |
-| Bottom: load results / lane3d.ex | Results of loading (warnings and rejected lines) and the content that will be saved          |
+| Area                             | What it shows                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Toolbar (top)                    | Open, save, playback and time; tap sound, beat snap, X snap; language, full screen, theme and help |
+| Left: timeline                   | Time flows from bottom to top. Place elements in the Floor, Air, Trace, Camera and FX tracks       |
+| Top right: preview               | A 3D view that runs the skin's own script. The chart's background image is shown too               |
+| Bottom right: properties         | Timing and values of the selected element                                                          |
+| Bottom: load results / lane3d.ex | Results of loading (warnings and rejected lines) and the content that will be saved                |
 
 Drag the gaps between panels to resize them.
 

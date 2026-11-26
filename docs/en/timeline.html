@@ -160,6 +160,7 @@ code {
 <p><a href="index.html">← Back to the guide</a></p>
 <p><img src="../images/en/timeline.png" alt="The timeline"></p>
 <p>Time flows <strong>from bottom to top</strong> (the same direction as the Malody editor). The light blue line is the current position (the playhead).
+The playhead stays near the bottom. Scrolling moves the chart, and whatever is at the playhead becomes the current position (also while playing; playback continues from where you stop).
 The numbers on the left are bar numbers. Bar lines follow the <code>measure</code> line of <code>lane3d.ex</code>.</p>
 <h2>Tracks</h2>
 <table>
@@ -171,11 +172,11 @@ The numbers on the left are bar numbers. Bar lines follow the <code>measure</cod
 </thead>
 <tbody><tr>
 <td>Bar</td>
-<td>The bar ruler. Click or drag to move the playhead there</td>
+<td>The bar ruler. Drag to move the chart, or click to bring that position to the playhead</td>
 </tr>
 <tr>
 <td>Waveform</td>
-<td>The waveform of the audio, to place notes on the sound. Click ×1 in the header to change the amplitude (×1, ×2, ×4). Click or drag to move the playhead</td>
+<td>The waveform of the audio, to place notes on the sound. Click ×1 in the header to change the amplitude (×1, ×2, ×4). Drag or click like the bar ruler</td>
 </tr>
 <tr>
 <td>Floor</td>
@@ -201,7 +202,8 @@ The numbers on the left are bar numbers. Bar lines follow the <code>measure</cod
 <p>Use <strong>Tracks</strong> at the top right to hide or show tracks.</p>
 <h2>The tool bar</h2>
 <p><img src="../images/en/timeline-bar.png" alt="The tool bar"></p>
-<p>From left to right: <strong>Select / Draw</strong>, copy, cut, paste, mirror, a hint for the current mode, zoom, <strong>Meta</strong> (<a href="meta.html">chart info</a>), <strong>Scroll</strong> (<a href="flow.html">Scroll</a>), and visible tracks.</p>
+<p>From left to right: <strong>Select / Draw / Erase</strong>, copy, cut, paste, mirror, delete selected, zoom, <strong>Meta</strong> (<a href="meta.html">chart info</a>), <strong>Scroll</strong> (<a href="flow.html">Scroll</a>), appearance (gear), and visible tracks.</p>
+<p>The gear changes the thickness and opacity of the notes in the timeline (separate from the preview settings) and the height of the playhead.</p>
 <h2>Selecting and moving (Select mode)</h2>
 <p>In <strong>Select</strong> mode (V):</p>
 <ul>
@@ -211,26 +213,57 @@ The numbers on the left are bar numbers. Bar lines follow the <code>measure</cod
 <li><strong>Delete</strong> (or Backspace) deletes, <strong>Esc</strong> clears the selection</li>
 <li>When several elements are selected, they move together</li>
 </ul>
+<h2>Note popup</h2>
+<p><img src="../images/en/quick-edit.png" alt="Note popup (AirSlide)"></p>
+<p>When <strong>exactly one</strong> note is selected, a round <strong>Quick settings</strong> button appears next to it. Click it to open a small window, then click a preset to change a value (every change can be undone). While it is open, selecting another note moves the window to that note.</p>
+<ul>
+<li><strong>Shape</strong> (AirSlide, Trace, Guide): <strong>Straight</strong> (end x = start x), <strong>Reverse</strong> (swap start and end), <strong>Mirror</strong> (left/right)</li>
+<li><strong>Easing</strong>: click a curve (hover to see its name)</li>
+<li>Depending on the kind: direction (AirLift), type and flick (floor Tap / Wipe), points (floor; the count turns amber above the skin&#39;s 384-band limit), height (Trace), opacity (Guide), group (AirTap has only the group)</li>
+<li><strong>Floor Slide shape</strong>: keeps the head and the last point and rebuilds the points in between. Click “Presets” next to Curve to open them (Mirror works without opening them). <strong>End to end</strong> (straight [removes the points], ease in, ease out, ease in-out) and <strong>Zigzag</strong> (turns at every other point: between the head x and the last point x, both sides of the straight line between the head and the last point, right, left. The row below joins the same peaks and valleys with a <strong>wave</strong>. Set the <strong>Amount</strong> with the slider and pick the <strong>Envelope</strong> [constant, converge, expand]. Right after a zigzag or wave, changing the amount or envelope rebuilds it at once). Points are placed at every <strong>Beat snap</strong> step (every quarter of it for waves). You can also change the beat snap there; changing it rebuilds the shape you just applied. Move the last point and click again to rebuild. The shape you just applied is highlighted (Amount and Envelope are dimmed for shapes that do not use them)</li>
+</ul>
+<p>Change the start, length, x and width by dragging on the timeline (or in <a href="properties.html">Properties</a>).
+Close it with <strong>×</strong> or <strong>Esc</strong> (press Esc again to clear the selection). It is hidden while dragging and during playback. Camera and screen effects are edited in Properties.</p>
 <h2>Adding (Draw mode)</h2>
 <p><img src="../images/en/timeline-draw.png" alt="Draw mode"></p>
 <p>Switch to <strong>Draw</strong> (B) and click or drag in a track to add elements.</p>
 <ul>
 <li>In the Floor, Air and Trace tracks, pick the <strong>type</strong> with the small buttons in the header (this also switches to Draw mode)</li>
 <li><strong>Click</strong> for a single note (Tap, Wipe, Flick, AirTap), <strong>drag</strong> for a range (Slide, AirSlide, Trace, ...). Where you drag up to is the end</li>
-<li>A selected floor Slide shows a handle on each point. Add or remove points in the properties</li>
+<li>With a floor Slide selected, click a later beat in the floor track to <strong>add a point</strong> there, joined from the last point. You cannot place it at or before the last point&#39;s beat (that click clears the selection)</li>
+<li>A selected Slide shows a handle on each point. A point cannot move before the previous point or after the next one. Remove the last point in the properties</li>
 <li>For Camera and FX, click or drag in the column of the item you want</li>
 <li>New notes use the width you changed last</li>
 </ul>
-<p>If something is selected, the first click in a track only clears the selection (click again to add).</p>
+<p>If something is selected, the first click in a track only clears the selection (click again to add; with a floor Slide selected, it adds a point as above).</p>
+<h2>Erasing (Erase mode)</h2>
+<p>In <strong>Erase</strong> (E), click an element (tap it with a finger) to delete it.</p>
+<ul>
+<li>With the mouse, hold the button and drag to delete everything you pass over</li>
+<li>Swiping with a finger scrolls (nothing is deleted)</li>
+<li>One press-and-release is one undo step</li>
+</ul>
+<h2>Tool palette (experimental)</h2>
+<p>Turn on <strong>Tool palette</strong> under the flask (Experimental features) in the top bar, and the tools of the tool bar (Select / Draw / Erase and more) become a tall palette you can move anywhere on the screen (they leave the tool bar).
+While a chart is open, the top bar (and the playback bar at the bottom in portrait) is hidden, and you save and open the settings from the palette.</p>
+<ul>
+<li>Drag the grip at the top to move it. It stays where you drop it</li>
+<li>The wrench (Customize tool palette) chooses the buttons. You can also add the floor, air and trace kinds; pressing one switches to Draw mode with that kind. The default is Play, Select, Draw, Erase, Save and Settings</li>
+<li><strong>Save</strong> opens the same menu as Save in the top bar (save in the browser, download, export as .mcz and more)</li>
+<li><strong>Settings</strong> has the same contents as “⋯” in the top bar (snapping, hit sound, language, experimental features and more). Select and Settings cannot be removed. You can also add <strong>Open</strong></li>
+<li>The position and the buttons are remembered separately for the PC layout and the mobile layouts</li>
+<li>In the portrait layout it appears only on the Timeline tab</li>
+<li>To stop using it, turn it off under the flask in Settings, or press “Back to the toolbar” under the wrench</li>
+</ul>
 <h2>Snapping</h2>
 <p><strong>Beat snap</strong> and <strong>X snap</strong> in the toolbar set the steps for placing and moving.</p>
 <ul>
 <li><strong>Beat snap</strong>: beat division (1/1 to 1/16)</li>
-<li><strong>X snap</strong>: horizontal step (8, 16, 32, 64; 64 is about one lane)</li>
+<li><strong>X snap</strong>: how many columns the width is split into (grid count). Pick it with the slider (1–64) or the buttons (4, 8, 16, 32) under ▾. 4 matches the lanes. The vertical lines in the timeline are the grid borders, and the darker ones are lane borders</li>
 <li>The switch on the left turns each on or off. Holding <strong>Alt</strong> bypasses both</li>
 </ul>
 <h2>Zoom</h2>
-<p><strong>Ctrl+wheel</strong>, or − / ＋ in the tool bar, changes the height of one beat from 25% to 400%. Click the percentage to reset to 100%.</p>
+<p><strong>Ctrl+wheel</strong>, or − / ＋ in the tool bar, changes the height of one beat from 25% to 400% (the playhead keeps its position). Click the percentage to reset to 100%.</p>
 <h2>Copy, paste, mirror</h2>
 <table>
 <thead>
@@ -263,7 +296,9 @@ The numbers on the left are bar numbers. Bar lines follow the <code>measure</cod
 <li><strong>Playback speed</strong>: the button right of the BPM (1×) slows playback down to 0.2–1×. The slider moves in steps of 0.05, and the buttons below set 0.25, 0.5, 0.75 or 1×. <strong>[</strong> / <strong>]</strong> change it by 0.05. Use it to check fast effects or Multi-Scroll slowly. The song&#39;s pitch does not change</li>
 <li>The preview runs the skin&#39;s own script, so it looks the same as in the game. Changes appear after a short moment</li>
 <li><strong>Effects</strong>: the gear at the top left of the preview turns Tap / Hold effects on (off by default)</li>
+<li><strong>Skin settings</strong>: the same gear changes Note Thickness, Note Opacity, Lane Scale and Lane Angle. They are the same as the skin settings in the game and are not saved to the chart</li>
 <li><strong>Tap sound</strong>: during playback, a sound plays at the head of floor and air notes (not for traces). Use ▾ to change the volume</li>
+<li><strong>Metronome</strong>: during playback, a click plays on every beat (higher pitch on the first beat of a measure). It has its own switch and volume (▾), separate from the tap sound. It stays on the beat when the playback speed is lowered</li>
 </ul>
 <h2>Keyboard shortcuts</h2>
 <table>
@@ -286,8 +321,8 @@ The numbers on the left are bar numbers. Bar lines follow the <code>measure</cod
 <td>Playback speed −0.05 / +0.05</td>
 </tr>
 <tr>
-<td>V / B</td>
-<td>Select mode / Draw mode</td>
+<td>V / B / E</td>
+<td>Select mode / Draw mode / Erase mode</td>
 </tr>
 <tr>
 <td>Delete, Backspace</td>

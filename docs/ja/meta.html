@@ -160,7 +160,7 @@ code {
 <p><a href="index.html">← 使い方のトップ</a></p>
 <p>曲名・難易度名・作者・Free Mode・背景画像などの、譜面（<code>.mc</code>）の情報を変えられます。</p>
 <h2>開き方</h2>
-<p>タイムラインの道具の帯の <strong>「Meta」</strong> を押します。ダイアログの上のタブで <strong>Meta</strong> と <a href="flow.html">Scroll（流れ方）</a> を切り替えられます。</p>
+<p>タイムラインの道具の帯の <strong>「Meta」</strong> を押します。ダイアログの上のタブで <strong>Meta</strong>・<strong>BPM</strong>（下の「BPM の変化」）・<a href="flow.html">Scroll（流れ方）</a> を切り替えられます。</p>
 <table>
 <thead>
 <tr>
@@ -204,7 +204,7 @@ code {
 </thead>
 <tbody><tr>
 <td>BPM</td>
-<td>曲の速さ。÷2・×2 で半分・2倍にします。<strong>BPM が途中で変わる譜面では変えられません</strong>（譜面エディターで直してください）</td>
+<td>曲の速さ。÷2・×2 で半分・2倍にします。<strong>BPM が途中で変わる譜面では変えられません</strong>（「BPM」タブで直してください）</td>
 </tr>
 <tr>
 <td>offset</td>
@@ -220,6 +220,33 @@ code {
 <li>自動で検出したら、波形を見て確かめてください。<strong>小節の頭（1拍目）がずれる</strong>ことがあります（offset は拍の位置だけを合わせます）。
 そのときは offset に1拍の長さ（60000 ÷ BPM ms）を足すか引きます。BPM が倍・半分になっていたら ÷2・×2 で直します</li>
 <li>拍がはっきりしない曲では、検出した値が当てにならないことがあります（そのときは注意が出ます）</li>
+</ul>
+<h2>BPM の変化（BPM タブ）</h2>
+<p>ダイアログの <strong>BPM</strong> タブで、曲の途中で BPM が変わる所（<code>.mc</code> の <code>time</code>）を足す・直す・消すことができます。表の見方・操作は <a href="flow.html">Scroll</a> の表と同じです。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>位置（拍:分子/分母）</td>
+<td>BPM が変わる拍。<code>16:1/2</code> のように打ちます。ただの数を打つと ms として読みます</td>
+</tr>
+<tr>
+<td>時刻</td>
+<td>今の BPM で計算した、その位置の時刻（目安。打てません）</td>
+</tr>
+<tr>
+<td>BPM</td>
+<td>その位置からの BPM（1〜2000）</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>「+ BPM」</strong> で再生線の位置に足します（BPM はその位置の BPM）。Enter で同じ列の次の行へ、最後の行なら1刻み後ろに足します</li>
+<li>0 拍目の行（最初の BPM）は消せず、位置も変えられません。曲の BPM（<code>meta.song.bpm</code>。ゲームの曲の画面に出る）は最初の BPM に揃えます</li>
+<li>BPM を変えても、ノーツ・要素・ソフランは<strong>拍の位置のまま</strong>です（時刻が変わります）。<code>lane3d.ex</code> は保存のときに新しい BPM で ms にします</li>
 </ul>
 <p>変えた内容は、<strong>保存</strong>で譜面（<code>.mc</code>）に書き戻します。変えた項目の所だけを書き換え、ほかの所は1文字も変えません。
 Undo（Ctrl+Z）で戻せます（ダイアログを閉じてから、またはツールバーの「元に戻す」）。</p>

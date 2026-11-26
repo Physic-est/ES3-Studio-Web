@@ -159,7 +159,7 @@ code {
 <main><h1>打开与保存</h1>
 <p><a href="index.html">← 返回使用说明首页</a></p>
 <h2>从歌曲新建谱面</h2>
-<p>可以从还没有谱面的歌曲新建谱面。点击「打开谱面文件夹」旁边的 ▾，或什么都没有打开的画面上的 <strong>「从歌曲新建谱面」</strong>。</p>
+<p>可以从还没有谱面的歌曲新建谱面。使用顶部栏 <strong>「打开」</strong> 的菜单，或点击什么都没有打开的画面上的 <strong>「从歌曲新建谱面」</strong>。</p>
 <p><img src="../images/zh/new-chart.png" alt="从歌曲新建谱面"></p>
 <ol>
 <li>点击 <strong>「选择音频」</strong>，选择歌曲文件（<code>.ogg</code>・<code>.mp3</code>）</li>
@@ -171,7 +171,7 @@ code {
 <ul>
 <li>新建的谱面是 Slide・<strong>Free Mode ON</strong>（ES3 的 3D 轨道需要）</li>
 <li>谱面和音频的文件名与谱面编辑器相同，使用新建时刻的编号（如 <code>1794660821.mc</code>・<code>1794660821.ogg</code>）</li>
-<li>保存（Ctrl+S）会保存到<strong>浏览器中</strong>。在游戏中使用时，请从保存的 ▾ 中选择 <strong>「导出为 .mcz」</strong>，再在游戏中导入</li>
+<li>保存（Ctrl+S）会保存到<strong>浏览器中</strong>。在游戏中使用时，请在「保存」菜单中选择 <strong>「导出为 .mcz」</strong>，再在游戏中导入</li>
 <li>BPM 和 offset 在新建后也可以在 <a href="meta.html">Meta</a> 中修改。BPM 中途变化的歌曲，请在谱面编辑器中添加 BPM</li>
 </ul>
 <h2>打开谱面文件夹</h2>
@@ -218,7 +218,7 @@ code {
 </tr>
 </tbody></table>
 <h2>打开 .mcz・打开浏览器中保存的谱面</h2>
-<p>从「打开谱面文件夹」旁边的 ▾ 中选择。在什么都没有打开的画面上，按钮并排显示。</p>
+<p>点击顶部栏的 <strong>「打开」</strong>，从出现的菜单中选择。在什么都没有打开的画面上，按钮并排显示。</p>
 <ul>
 <li><strong>打开 .mcz</strong>：选择谱面包（<code>.mcz</code>）。内容按与谱面文件夹相同的方式读取（内容放在 <code>0/</code> 下也能读取）</li>
 <li><strong>浏览器中保存的谱面</strong>：显示之前通过「保存」保存到浏览器的谱面列表。点击即可接着编辑，点击垃圾桶按钮可删除</li>
@@ -234,13 +234,13 @@ code {
 <p>以 <code>[T3D]</code> 开头的行是皮肤脚本输出的日志（与游戏中的日志相同。目前是日语）。</p>
 <h2>保存</h2>
 <p><img src="../images/zh/save-menu.png" alt="保存菜单"></p>
-<p>点击 <strong>「保存」</strong>（Ctrl+S）会保存当前的谱面（<code>&lt;谱面名&gt;_lane3d.ex</code>。如果修改了地面音符，还有 <code>&lt;谱面名&gt;.mc</code>）。有尚未保存的修改时，按钮上会出现一个点。</p>
+<p>按 <strong>Ctrl+S</strong> 会保存当前的谱面（<code>&lt;谱面名&gt;_lane3d.ex</code>。如果修改了地面音符，还有 <code>&lt;谱面名&gt;.mc</code>）。有尚未保存的修改时，「保存」按钮上会出现一个点。</p>
 <ul>
 <li><strong>在 Chrome・Edge 中打开了谱面文件夹时</strong>：直接写入谱面文件夹。第一次保存时，浏览器会请求写入权限</li>
 <li><strong>其他情况</strong>（从 <code>.mcz</code> 打开・其他浏览器）：<strong>保存到浏览器中</strong>，不会下载。在游戏中使用时，请通过下面的「下载」或「导出为 .mcz」导出</li>
 </ul>
 <p>保存在浏览器中的谱面，清除浏览器数据后会消失。想保留的谱面请导出。</p>
-<p>点击「保存」旁边的 ▾ 可以选择保存方式。</p>
+<p>点击 <strong>「保存」</strong> 会出现选择保存方式的菜单。</p>
 <table>
 <thead>
 <tr>
@@ -288,10 +288,11 @@ code {
 </ul>
 <h2>导出视频</h2>
 <p><img src="../images/zh/record.png" alt="导出视频"></p>
-<p>点击「保存」旁边 ▾ 中的 <strong>「导出视频…」</strong>，可以将预览连同歌曲导出为 MP4 视频。范围为歌曲从头到尾。</p>
+<p>选择「保存」菜单中的 <strong>「导出视频…」</strong>，可以将预览连同歌曲导出为 MP4 视频。范围为歌曲从头到尾。</p>
 <ul>
 <li><strong>画质</strong>：可选择分辨率（720p・1080p・1440p）、帧率（30・60・120）以及是否加入打击音</li>
 <li><strong>特效</strong>：可选择是否显示 Tap / Hold 特效（与预览设置相同）</li>
+<li><strong>皮肤设置</strong>：音符厚度、音符浓度、轨道缩放、轨道倾角（与预览设置相同）</li>
 <li>导出所需时间因设备而异。完成前请不要关闭标签页</li>
 <li>在电脑上的 Chrome・Edge 中可以选择保存位置，其他情况下会直接下载</li>
 <li>可在最新版的 Chrome・Edge・Firefox・Safari 中使用</li>

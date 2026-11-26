@@ -4,7 +4,7 @@
 
 ## New chart from a song
 
-You can start a new chart for a song that has no chart yet. Click the ▾ next to **Open chart folder**, or **New chart from song** on the screen shown when nothing is open.
+You can start a new chart for a song that has no chart yet. Use the **Open** menu in the top bar, or click **New chart from song** on the screen shown when nothing is open.
 
 ![New chart from song](../images/en/new-chart.png)
 
@@ -16,7 +16,7 @@ You can start a new chart for a song that has no chart yet. Click the ▾ next t
 
 - The new chart is Slide with **Free Mode on** (needed for the ES3 3D lane)
 - Like the chart editor, the chart and audio files are named after the creation time (for example `1794660821.mc` and `1794660821.ogg`)
-- **Save** (Ctrl+S) saves **in the browser**. To use the chart in the game, choose **Export as .mcz** from the ▾ next to Save and import it in the game
+- **Save** (Ctrl+S) saves **in the browser**. To use the chart in the game, choose **Export as .mcz** in the Save menu and import it in the game
 - You can still change the BPM and offset in [Meta](meta.md) afterwards. For songs whose BPM changes, add the BPM changes in the chart editor
 
 ## Opening a chart folder
@@ -46,7 +46,7 @@ ES3 Studio reads these files from the chart folder.
 
 ## Opening a .mcz or a chart saved in the browser
 
-Choose from the ▾ next to **Open chart folder**. When nothing is open, the buttons are shown side by side.
+Click **Open** in the top bar and choose from the menu. When nothing is open, the buttons are shown side by side.
 
 - **Open .mcz**: pick a chart package (`.mcz`). Its contents are read the same way as a chart folder (also when they are inside `0/`)
 - **Saved in browser**: lists the charts you saved in the browser with **Save**. Click one to continue where you left off, or the trash button to delete it
@@ -67,14 +67,14 @@ Lines starting with `[T3D]` are the log of the skin's script (the same as in the
 
 ![The save menu](../images/en/save-menu.png)
 
-Click **Save** (Ctrl+S) to save the current chart (`<chart name>_lane3d.ex`, plus `<chart name>.mc` if you changed floor notes). A dot on the button means there are unsaved changes.
+Press **Ctrl+S** to save the current chart (`<chart name>_lane3d.ex`, plus `<chart name>.mc` if you changed floor notes). A dot on the Save button means there are unsaved changes.
 
 - **When you opened a chart folder in Chrome or Edge**: writes directly into the chart folder. The first time, the browser asks for permission to write
 - **Otherwise** (opened from a `.mcz`, or other browsers): **saves inside the browser**, with no download. To use the chart in the game, export it with **Download** or **Export as .mcz** below
 
 Charts saved in the browser are removed when you clear browser data. Export anything you want to keep.
 
-The ▾ next to Save lets you choose how to save.
+Click **Save** to open a menu where you choose how to save.
 
 | Menu                    | What it does                                                                                                                                                            |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,10 +106,11 @@ The **lane3d.ex** tab in the bottom panel shows exactly what will be saved.
 
 ![Export video](../images/en/record.png)
 
-**Export video…** in the ▾ next to Save renders the preview together with the song to an MP4 video, from the start of the song to the end.
+**Export video…** in the Save menu renders the preview together with the song to an MP4 video, from the start of the song to the end.
 
 - **Quality**: choose the resolution (720p, 1080p, 1440p), the frame rate (30, 60, 120) and whether to include tap sounds
 - **Effects**: choose whether to show Tap / Hold effects (same as the preview settings)
+- **Skin settings**: Note Thickness, Note Opacity, Lane Scale and Lane Angle (same as the preview settings)
 - How long it takes depends on your device. Keep the tab open until it finishes
 - In Chrome and Edge on a PC you can choose where to save. Elsewhere the video is downloaded
 - Works in recent Chrome, Edge, Firefox and Safari

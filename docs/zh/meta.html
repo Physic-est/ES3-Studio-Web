@@ -160,7 +160,7 @@ code {
 <p><a href="index.html">← 返回使用说明首页</a></p>
 <p>可以修改曲名・难度名・作者・Free Mode・背景图片等谱面（<code>.mc</code>）的信息。</p>
 <h2>打开方式</h2>
-<p>点击时间轴工具栏上的 <strong>「Meta」</strong>。在对话框上方的标签中可以切换 <strong>Meta</strong> 和 <a href="flow.html">Scroll（流速）</a>。</p>
+<p>点击时间轴工具栏上的 <strong>「Meta」</strong>。在对话框上方的标签中可以切换 <strong>Meta</strong>・<strong>BPM</strong>（见下方「BPM 变化」）・<a href="flow.html">Scroll（流速）</a>。</p>
 <table>
 <thead>
 <tr>
@@ -204,7 +204,7 @@ code {
 </thead>
 <tbody><tr>
 <td>BPM</td>
-<td>歌曲的速度。÷2・×2 可减半・加倍。<strong>BPM 中途变化的谱面无法修改</strong>（请在谱面编辑器中修改）</td>
+<td>歌曲的速度。÷2・×2 可减半・加倍。<strong>BPM 中途变化的谱面无法修改</strong>（请在「BPM」标签页中修改）</td>
 </tr>
 <tr>
 <td>offset</td>
@@ -223,6 +223,33 @@ code {
 </ul>
 <p>修改的内容会在<strong>保存</strong>时写回谱面（<code>.mc</code>）。只会改写修改过的项目，其他部分一个字也不会改。
 可以用 Undo（Ctrl+Z）撤销（关闭对话框后，或使用工具栏的「撤销」）。</p>
+<h2>BPM 变化（BPM 标签页）</h2>
+<p>在对话框的 <strong>BPM</strong> 标签页中，可以添加、修改、删除歌曲中途 BPM 变化的位置（<code>.mc</code> 的 <code>time</code>）。表格的用法与 <a href="flow.html">Scroll</a> 的表格相同。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>位置（拍:分子/分母）</td>
+<td>BPM 变化的拍。输入如 <code>16:1/2</code>。只输入数字时按 ms 读取</td>
+</tr>
+<tr>
+<td>时刻</td>
+<td>按当前 BPM 计算的该位置的时刻（仅供参考，不能输入）</td>
+</tr>
+<tr>
+<td>BPM</td>
+<td>从该位置起的 BPM（1〜2000）</td>
+</tr>
+</tbody></table>
+<ul>
+<li>点击 <strong>「+ BPM」</strong> 在播放线位置添加（BPM 为该位置的 BPM）。按 Enter 移到同一列的下一行，在最后一行时向后一格添加</li>
+<li>第 0 拍的行（第一个 BPM）不能删除，也不能移动。歌曲的 BPM（<code>meta.song.bpm</code>，游戏选曲界面显示的 BPM）会与第一个 BPM 保持一致</li>
+<li>修改 BPM 后，音符、元素和变速<strong>保持拍的位置不变</strong>（时刻会改变）。保存时 <code>lane3d.ex</code> 会按新的 BPM 换算成 ms</li>
+</ul>
 </main>
 </body>
 </html>
