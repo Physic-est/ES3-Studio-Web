@@ -25,13 +25,13 @@ Nothing to install: just open the page. Your charts and files are never uploaded
 
 ## The screen
 
-| Area                             | What it shows                                                                                      |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Toolbar (top)                    | Open, save, playback and time; tap sound, beat snap, X snap; language, full screen, theme and help |
-| Left: timeline                   | Time flows from bottom to top. Place elements in the Floor, Air, Trace, Camera and FX tracks       |
-| Top right: preview               | A 3D view that runs the skin's own script. The chart's background image is shown too               |
-| Bottom right: properties         | Timing and values of the selected element                                                          |
-| Bottom: load results / lane3d.ex | Results of loading (warnings and rejected lines) and the content that will be saved                |
+| Area                                        | What it shows                                                                                                     |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Toolbar (top)                               | Open, save, playback, time and music volume; tap sound, beat snap, X snap; language, full screen, theme and help  |
+| Left: timeline                              | Time flows from bottom to top. Place elements in the Floor, Air, Trace, Camera and FX tracks                      |
+| Top right: preview                          | A 3D view that runs the skin's own script. The chart's background image is shown too                              |
+| Bottom right: properties                    | Timing and values of the selected element                                                                         |
+| Bottom: load results / problems / lane3d.ex | Results of loading (warnings and rejected lines), problems in the floor notes, and the content that will be saved |
 
 Drag the gaps between panels to resize them.
 

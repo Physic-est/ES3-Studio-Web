@@ -160,21 +160,38 @@ code {
 <p><a href="index.html">← 返回使用说明首页</a></p>
 <h2>属性</h2>
 <p><img src="../images/zh/inspector-airslide.png" alt="属性（AirSlide）"></p>
-<p>在时间轴上选中一个元素后，可以在右下角的属性中编辑数值。音符也可以在时间轴的<a href="timeline.html#%E9%9F%B3%E7%AC%A6%E7%9A%84%E5%BC%B9%E5%87%BA%E7%AA%97%E5%8F%A3">弹出窗口</a>中修改。选中多个元素时，会显示选中的数量和操作提示。</p>
+<p>在时间轴上选中元素后，可以在右下角的属性中编辑数值。音符也可以在时间轴的<a href="timeline.html#%E9%9F%B3%E7%AC%A6%E7%9A%84%E5%BC%B9%E5%87%BA%E7%AA%97%E5%8F%A3">弹出窗口</a>中修改。</p>
+<p>上方一行显示类型和时间，右侧是操作按钮：播放线移到此时刻・上一个 / 下一个元素（同一列中）・创建副本（Ctrl+D）・删除。</p>
+<h3>在输入框中输入</h3>
+<p>每个输入框都可以点击后输入。按 Enter 确定并移到下一个输入框，按 Esc 取消。按 F2 移到「开始」输入框。</p>
+<ul>
+<li><strong>↑ ↓・滚轮</strong>（在输入框中时）每次改变一步，按住 Shift 变化更大。左右拖动标题也能改变</li>
+<li><strong>计算</strong>：可以输入 <code>224/2</code>・<code>(64+32)*2</code> 这样的算式</li>
+<li><strong>基于当前值</strong>：<code>+8</code>・<code>*2</code>・<code>/2</code> 作用于当前值。不会为负的项目（x・宽度等）中，<code>-8</code> 也是从当前值减去</li>
+<li>超出范围的值会收到边界内。读入的值超出格式范围时，输入框边框变黄（原因见提示）</li>
+<li>有默认值的项目，改动后标题会变亮。双击标题恢复默认值</li>
+</ul>
 <h3>时间</h3>
 <ul>
-<li><strong>开始</strong>：以与 Malody 谱面编辑器相同的 <strong>拍:分子/分母</strong>（例 <code>16:1/2</code>）显示。点击 ◀ ▶ 按拍吸附的步长移动</li>
-<li><strong>Duration</strong>：仅限有区间的元素。点击 ◀ ▶ 伸缩。下方显示结束的位置</li>
-<li>右端显示游戏中的时间（ms）。<code>lane3d.ex</code> 中以这个 ms 写入</li>
+<li><strong>开始・结束・Duration</strong>：以与 Malody 谱面编辑器相同的 <strong>拍:分子/分母</strong>（例 <code>16:1/2</code>）显示。纯数字按 ms 读取。输入 <code>+1/4</code>・<code>-500</code> 会从当前时间偏移</li>
+<li>修改开始时保持长度移动；修改结束或 Duration 时开始不变。Slide 的结束是最后一个中继点，修改后中继点的拍按比例伸缩</li>
+<li>↑ ↓ 按拍吸附的步长移动，按住 Shift 移动 1 拍</li>
+<li>旁边显示游戏中的时间（秒・ms）。<code>lane3d.ex</code> 中以这个 ms 写入</li>
 </ul>
 <h3>数值</h3>
-<p>用滑块或数字框修改。x・宽度・高度为 <strong>0〜255</strong>（与地面音符的坐标相同。64 约等于 1 条轨道）。</p>
+<p>x・宽度・高度为 <strong>0〜255</strong>（与地面音符的坐标相同。64 约等于 1 条轨道）。起始和结束以「起始 → 结束」排在一行。镜头演出・画面演出按名称选择项目，数值旁显示格式的范围。</p>
 <p><img src="../images/zh/inspector-trace.png" alt="属性（Trace）"></p>
 <ul>
 <li><strong>缓动（ease）</strong>：0 线性 / 1 缓入加速 / 2 快出减速 / 3 两端平缓</li>
-<li><strong>组</strong>：从列表选择（也可以新建组；选中多个时可一次设置）。默认为组 0。→ <a href="flow.html">流速</a></li>
+<li><strong>形状</strong>：垂直・反向・镜像。Slide・AirSlide 的<strong>曲线形状</strong>预设与弹出窗口相同</li>
+<li>把鼠标放在缓动・形状・预设上，时间轴上会淡淡地显示按下后的形状</li>
+<li><strong>中继点</strong>（Slide）：打开「列表」后可以逐个修改点的拍和 x，或用 × 逐个删除</li>
+<li><strong>颜色</strong>：Guide，以及画面演出的 fade・flash・afterimage。留空为默认颜色。wave 还可以修改波长</li>
+<li><strong>组</strong>：从列表选择（也可以新建组）。默认为组 0。→ <a href="flow.html">流速</a></li>
 </ul>
-<p>颜色（<code>#rrggbb</code>）和 wave 的波长目前无法在 ES3 Studio 中修改。<code>lane3d.ex</code> 中已写好的内容会原样保留。</p>
+<h3>选中多个时</h3>
+<p>只显示它们共有的项目。数值不一致的输入框会淡淡地显示最小〜最大值。输入数值会把全部设为该值，<code>+8</code> 等会分别作用于每一个。开始显示最早的时间，修改后全部一起偏移。</p>
+<p>用标题行的“时间反转”“左右翻转”可以一起翻转。打开表格下方的“<strong>数值变换</strong>”，可以输入时间・横向的倍率（<code>1/2</code>・<code>×2</code> 等）和重复（次数・间隔・每次的 x 偏移）。平时直接拖动时间轴上的<a href="timeline.html#%E9%80%89%E6%8B%A9%E4%B8%8E%E7%A7%BB%E5%8A%A8%E9%80%89%E6%8B%A9%E6%A8%A1%E5%BC%8F">变形框</a>更快。</p>
 <h2>元素的类型</h2>
 <table>
 <thead>
@@ -192,7 +209,7 @@ code {
 <tr>
 <td>Slide</td>
 <td>地面</td>
-<td>沿中继点移动的地面带。在绘制模式下点击添加点，在属性的「中继点」中删除最后一个点</td>
+<td>沿中继点移动的地面带。在绘制模式下点击添加点，在属性的中继点列表中修改・删除</td>
 </tr>
 <tr>
 <td>AirTap</td>

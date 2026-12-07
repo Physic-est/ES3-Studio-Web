@@ -160,21 +160,38 @@ code {
 <p><a href="index.html">← Back to the guide</a></p>
 <h2>Properties</h2>
 <p><img src="../images/en/inspector-airslide.png" alt="Properties (AirSlide)"></p>
-<p>Select one element on the timeline to edit its values in Properties at the bottom right. Notes can also be edited in the <a href="timeline.html#note-popup">popup</a> on the timeline. When several are selected, the count and a hint are shown.</p>
+<p>Select an element on the timeline to edit its values in Properties at the bottom right. Notes can also be edited in the <a href="timeline.html#note-popup">popup</a> on the timeline.</p>
+<p>The top row shows the kind and the time, with buttons on the right: move the playhead here, previous / next element (in the same column), duplicate (Ctrl+D) and delete.</p>
+<h3>Typing values</h3>
+<p>Click any field to type in it. Enter applies and moves to the next field, Esc cancels. F2 moves to the Starts field.</p>
+<ul>
+<li><strong>↑ ↓ or the mouse wheel</strong> (while in a field) change the value by one step, more with Shift. You can also drag a label left or right</li>
+<li><strong>Math</strong>: type expressions such as <code>224/2</code> or <code>(64+32)*2</code></li>
+<li><strong>From the current value</strong>: <code>+8</code>, <code>*2</code> and <code>/2</code> apply to the current value. In fields that cannot be negative (x, width and so on), <code>-8</code> also subtracts</li>
+<li>Values outside the range are clamped. If a loaded value is outside the format&#39;s range, the field gets a yellow border (the tooltip tells why)</li>
+<li>For items with a default, the label is brighter when the value has been changed. Double-click the label to reset it</li>
+</ul>
 <h3>Timing</h3>
 <ul>
-<li><strong>Starts</strong>: shown as <strong>beat:num/den</strong>, as in Malody&#39;s chart editor (for example <code>16:1/2</code>). ◀ ▶ move it by the beat snap step</li>
-<li><strong>Duration</strong>: only for elements with a range. ◀ ▶ make it longer or shorter. The end position is shown below</li>
-<li>On the right is the game time in ms. This is what is written to <code>lane3d.ex</code></li>
+<li><strong>Starts, Ends, Duration</strong>: shown as <strong>beat:num/den</strong>, as in Malody&#39;s chart editor (for example <code>16:1/2</code>). A plain number is read as ms. Typing <code>+1/4</code> or <code>-500</code> shifts from the current time</li>
+<li>Changing Starts moves the element and keeps its length; changing Ends or Duration keeps the start. The end of a Slide is its last point, and changing it stretches the points&#39; beats</li>
+<li>↑ ↓ move by the beat snap step, Shift by one beat</li>
+<li>Next to it is the game time (seconds and ms). This is what is written to <code>lane3d.ex</code></li>
 </ul>
 <h3>Values</h3>
-<p>Change them with the sliders or the number fields. x, width and height are <strong>0 to 255</strong> (the same coordinates as floor notes; 64 is about one lane).</p>
+<p>x, width and height are <strong>0 to 255</strong> (the same coordinates as floor notes; 64 is about one lane). Start and end values are on one row as &quot;start → end&quot;. Camera and screen effects pick the item by name and show the format&#39;s range next to the value.</p>
 <p><img src="../images/en/inspector-trace.png" alt="Properties (Trace)"></p>
 <ul>
 <li><strong>Ease</strong>: 0 linear / 1 ease in / 2 ease out / 3 ease in-out</li>
-<li><strong>Group</strong>: pick from the list (you can also make a new group, and set several selected items at once). The default is group 0. → <a href="flow.html">Scroll</a></li>
+<li><strong>Shape</strong>: straight, reverse and mirror. The <strong>curve shape</strong> presets for Slide and AirSlide are the same as in the popup</li>
+<li>Hover over an ease, shape or preset to see the result drawn faintly on the timeline</li>
+<li><strong>Points</strong> (Slide): open the list to change each point&#39;s beat and x, or remove points one by one with ×</li>
+<li><strong>Color</strong>: Guide, and the fade, flash and afterimage screen effects. Empty means the default color. wave also has its wavelength</li>
+<li><strong>Group</strong>: pick from the list (you can also make a new group). The default is group 0. → <a href="flow.html">Scroll</a></li>
 </ul>
-<p>Colors (<code>#rrggbb</code>) and the wavelength of wave cannot be changed in ES3 Studio yet. Whatever is written in <code>lane3d.ex</code> is kept as it is.</p>
+<h3>Several selected</h3>
+<p>Only the items they share are shown. A field whose values differ shows the lowest to the highest value faintly. Typing a value sets all of them to it; <code>+8</code> and the like apply to each one. Starts shows the earliest time, and changing it shifts all of them together.</p>
+<p>The &quot;Reverse time&quot; and mirror buttons in the header flip them all at once. Open &quot;<strong>Numeric transform</strong>&quot; below the table to type the time and X scale (<code>1/2</code>, <code>×2</code> and so on) and repeats (times, interval, and x offset per repeat). Usually it is quicker to drag the <a href="timeline.html#selecting-and-moving-select-mode">transform frame</a> in the timeline.</p>
 <h2>Kinds of elements</h2>
 <table>
 <thead>
@@ -192,7 +209,7 @@ code {
 <tr>
 <td>Slide</td>
 <td>Floor</td>
-<td>A floor band following its points. Add points by clicking in Draw mode; remove the last one under &quot;Points&quot; in the properties</td>
+<td>A floor band following its points. Add points by clicking in Draw mode; edit or remove them in the points list in Properties</td>
 </tr>
 <tr>
 <td>AirTap</td>
