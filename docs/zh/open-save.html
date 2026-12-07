@@ -232,6 +232,13 @@ code {
 <li><strong>已忽略</strong>：游戏中也会被忽略的行。ES3 Studio 也不会把它当作元素，但会<strong>原样保留这一行</strong>并保存</li>
 </ul>
 <p>以 <code>[T3D]</code> 开头的行是皮肤脚本输出的日志（与游戏中的日志相同。目前是日语）。</p>
+<h2>问题</h2>
+<p>下方面板的 <strong>「问题」</strong> 中会列出地面音符的问题。每次编辑都会重新检查，标签上会显示数量（有错误时为红色，只有警告时为黄色）。点击一行会选中该音符，并把播放线移到那一拍。</p>
+<ul>
+<li><strong>错误</strong>：相同音符重复、x 或宽度不是 0〜255 的整数、Slide 的节点拍子早于前一个节点</li>
+<li><strong>警告</strong>：同一拍上横向重叠、Slide 的节点与前一个节点在同一拍、超出轨道、位于歌曲结束之后</li>
+</ul>
+<p>重复和非整数的值可以用上方的 <strong>「删除重复」</strong>・<strong>「取整」</strong> 一次修正（各自撤销 1 次即可恢复）。</p>
 <h2>保存</h2>
 <p><img src="../images/zh/save-menu.png" alt="保存菜单"></p>
 <p>按 <strong>Ctrl+S</strong> 会保存当前的谱面（<code>&lt;谱面名&gt;_lane3d.ex</code>。如果修改了地面音符，还有 <code>&lt;谱面名&gt;.mc</code>）。有尚未保存的修改时，「保存」按钮上会出现一个点。</p>

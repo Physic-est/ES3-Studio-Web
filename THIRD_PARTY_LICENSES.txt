@@ -2263,7 +2263,7 @@ SOFTWARE.
 
 ==============================================================================
 
-shadcn@4.21.1 (MIT)
+shadcn@4.24.1 (MIT)
 https://github.com/shadcn-ui/ui.git
 
 MIT License

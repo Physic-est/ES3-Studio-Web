@@ -28,7 +28,7 @@ Use **Tracks** at the top right to hide or show tracks.
 
 From left to right: **Select / Draw / Erase**, copy, cut, paste, mirror, delete selected, zoom, **Meta** ([chart info](meta.md)), **Scroll** ([Scroll](flow.md)), appearance (gear), and visible tracks.
 
-The gear changes the thickness and opacity of the notes in the timeline (separate from the preview settings) and the height of the playhead.
+The gear (timeline settings) changes the thickness and opacity of the notes in the timeline (separate from the preview settings), the height of the playhead, Slide editing (Freehand, Bezier), and whether to show the transform frame.
 
 ## Selecting and moving (Select mode)
 
@@ -39,6 +39,8 @@ In **Select** mode (V):
 - Drag on empty space to box-select. **Shift+click** adds to or removes from the selection
 - **Delete** (or Backspace) deletes, **Esc** clears the selection
 - When several elements are selected, they move together
+- **Ctrl+drag** makes a copy of the selection and moves the copy (the original stays). After that, **Ctrl+D** places a copy with the same offset
+- **Transform frame**: a dotted frame appears around the selection in each track. Drag the top or bottom edge to stretch time, the left or right edge to stretch horizontally, a corner for both (the opposite edge stays put). Dragging past the opposite edge flips it (reversed in time, or mirrored). It snaps to round ratios; hold Alt to stop snapping. **Esc** goes back to before the drag. Turn the frame off with "Transform frame" in the timeline settings. For exact numbers, use the [properties](properties.md#several-selected)
 
 ## Note popup
 
@@ -49,7 +51,8 @@ When **exactly one** note is selected, a round **Quick settings** button appears
 - **Shape** (AirSlide, Trace, Guide): **Straight** (end x = start x), **Reverse** (swap start and end), **Mirror** (left/right)
 - **Easing**: click a curve (hover to see its name)
 - Depending on the kind: direction (AirLift), type and flick (floor Tap / Wipe), points (floor; the count turns amber above the skin's 384-band limit), height (Trace), opacity (Guide), group (AirTap has only the group)
-- **Floor Slide shape**: keeps the head and the last point and rebuilds the points in between. Click “Presets” next to Curve to open them (Mirror works without opening them). **End to end** (straight [removes the points], ease in, ease out, ease in-out) and **Zigzag** (turns at every other point: between the head x and the last point x, both sides of the straight line between the head and the last point, right, left. The row below joins the same peaks and valleys with a **wave**. Set the **Amount** with the slider and pick the **Envelope** [constant, converge, expand]. Right after a zigzag or wave, changing the amount or envelope rebuilds it at once). Points are placed at every **Beat snap** step (every quarter of it for waves). You can also change the beat snap there; changing it rebuilds the shape you just applied. Move the last point and click again to rebuild. The shape you just applied is highlighted (Amount and Envelope are dimmed for shapes that do not use them)
+- **Floor Slide shape**: keeps the head and the last point and rebuilds the points in between. Click “Presets” next to Curve to open them (Mirror and **Resample** work without opening them. Resample traces the current shape and re-places the points at every beat snap step). **End to end** (straight [removes the points], ease in, ease out, ease in-out) and **Zigzag** (turns at every other point: between the head x and the last point x, both sides of the straight line between the head and the last point, right, left. The row below joins the same peaks and valleys with a **wave**. Set the **Amount** with the slider and pick the **Envelope** [constant, converge, expand]. Right after a zigzag or wave, changing the amount or envelope rebuilds it at once). Points are placed at every **Beat snap** step (every quarter of it for waves). You can also change the beat snap there; changing it rebuilds the shape you just applied. Move the last point and click again to rebuild. The shape you just applied is highlighted (Amount and Envelope are dimmed for shapes that do not use them)
+- **AirSlide shape**: the same samples as the floor Slide keep the start and end and rebuild what is in between (End to end turns it back into one). Zigzags and waves become several AirSlides joined in time and position. Samples that would create segments beyond the skin guideline (at least 1/8 beat each, at most 2 lanes per beat) change color
 
 Change the start, length, x and width by dragging on the timeline (or in [Properties](properties.md)).
 Close it with **×** or **Esc** (press Esc again to clear the selection). It is hidden while dragging and during playback. Camera and screen effects are edited in Properties.
@@ -63,7 +66,12 @@ Switch to **Draw** (B) and click or drag in a track to add elements.
 - In the Floor, Air and Trace tracks, pick the **type** with the small buttons in the header (this also switches to Draw mode)
 - **Click** for a single note (Tap, Wipe, Flick, AirTap), **drag** for a range (Slide, AirSlide, Trace, ...). Where you drag up to is the end
 - With a floor Slide selected, click a later beat in the floor track to **add a point** there, joined from the last point. You cannot place it at or before the last point's beat (that click clears the selection)
-- A selected Slide shows a handle on each point. A point cannot move before the previous point or after the next one. Remove the last point in the properties
+- A selected Slide shows a handle on each point. A point cannot move before the previous point or after the next one. Remove points in the points list in Properties
+- Under **Slide editing** in the timeline settings (the gear on the tool bar) you can turn on two tools (both off at first)
+  - **Freehand**: drag to draw a Slide, and a point is placed where you traced at each beat-snap step
+  - **Bezier**: select one Slide and diamond **control points** appear on the line from the head to the last point. Drag them sideways or up and down to bend the Slide along a Bezier curve (guide lines run head → control points → last point). Choose 1 to 4 control points. A Slide that already has points (a zigzag, for example) keeps its shape while it bends
+- AirSlides whose end and next start share the same beat and x (and the same width and group) are **shown as a group**. A click selects them together; click again to select one of them. While selected together, moving, shape samples and handles act on the whole (a joint handle moves the two AirSlides on both sides). Move one away so they no longer join, and they become separate again
+- With an AirSlide selected, click a later beat in the air track to add an AirSlide from its end to there
 - For Camera and FX, click or drag in the column of the item you want
 - New notes use the width you changed last
 
@@ -104,12 +112,16 @@ While a chart is open, the top bar (and the playback bar at the bottom in portra
 
 ## Copy, paste, mirror
 
-| Action                  | Key             |
-| ----------------------- | --------------- |
-| Select all              | Ctrl+A          |
-| Copy / cut              | Ctrl+C / Ctrl+X |
-| Paste (at the playhead) | Ctrl+V          |
-| Mirror horizontally     | H               |
+| Action                   | Key             |
+| ------------------------ | --------------- |
+| Select all               | Ctrl+A          |
+| Copy / cut               | Ctrl+C / Ctrl+X |
+| Paste (at the playhead)  | Ctrl+V          |
+| Mirror horizontally      | H               |
+| Split Slides into Wipes  | S               |
+| Merge Wipes into a Slide | M               |
+
+**Split** places a Wipe at the head and at each point of a Slide. **Merge** joins the selected Wipes in beat order into one Slide headed by the earliest one (other notes are left as they are). You can also use Split in the Points row, the property panel when several notes are selected, and the tool palette.
 
 ## Playback and preview
 
@@ -120,24 +132,41 @@ While a chart is open, the top bar (and the playback bar at the bottom in portra
 - The preview runs the skin's own script, so it looks the same as in the game. Changes appear after a short moment
 - **Effects**: the gear at the top left of the preview turns Tap / Hold effects on (off by default)
 - **Skin settings**: the same gear changes Note Thickness, Note Opacity, Lane Scale and Lane Angle. They are the same as the skin settings in the game and are not saved to the chart
-- **Tap sound**: during playback, a sound plays at the head of floor and air notes (not for traces). Use ▾ to change the volume
+- **Music volume**: the speaker button left of the playback speed changes the volume of the song or mutes only the song. The tap sound and the metronome do not change. The volume is also used when exporting a video
+- **Tap sound**: during playback, a sound plays at the head of floor and air notes (not for traces). Use ▾ to choose the sound (Type1–Type6) and the volume
 - **Metronome**: during playback, a click plays on every beat (higher pitch on the first beat of a measure). It has its own switch and volume (▾), separate from the tap sound. It stays on the beat when the playback speed is lowered
+
+## Editing in 3D (experimental)
+
+Turn on **Edit in 3D** under the flask (Experimental features) in the top bar, and an **Edit in 3D** button appears at the top left of the preview. Press it to place, select, move and erase elements right on the preview. Press it again (×) to go back. The first time, a short guide appears. Turning it off under the flask also removes the button.
+
+- The bar at the top has **Select / Draw / Erase**, undo / redo, what to place (floor Tap, Wipe, Slide, flick; air AirTap, AirSlide, AirLift; Trace, Guide; keys 1–9) and view settings. When the bar is narrow, what to place and the view settings move into menus
+- It works like the timeline. Press to place, drag to stretch, and keep placing. Grab a selected element to move it, and drag its handles to change width, length or points. **Ctrl+drag** duplicates; **Shift+drag** moves only along time (beat) or only sideways (x). **Esc** goes back to before the drag
+- Before you place, a label next to the cursor says what will happen (beat and x, add a point, connect, and so on). Air elements are placed at the height of the air judgment line
+- Drag the **▲** above a Trace point to set x and height together on an upright plane at that time. Height snaps in steps of 32 (Alt: no snapping; Shift: keep x)
+- **Time**: wheel or ↑↓ moves one beat-snap step (Shift for finer steps), PageUp / PageDown one bar. ← → moves the selection sideways
+- **View**: helper grid (G; beat and bar lines and the X grid), camera (C; at first an editing camera with camera effects off, press for the in-game camera), visible length (− / =, Ctrl+wheel)
+- **Touch**: swipe with one finger to move in time. Tap to select or place; hold a selected element briefly, then drag to move it. Long-press for box selection (in Draw mode, long-press and drag to stretch; in Erase mode, swipe to erase). A second finger cancels the current action
+- During playback you can only watch
 
 ## Keyboard shortcuts
 
-| Key                   | Action                                 |
-| --------------------- | -------------------------------------- |
-| Space                 | Play / pause                           |
-| Home                  | Go to start                            |
-| [ / ]                 | Playback speed −0.05 / +0.05           |
-| V / B / E             | Select mode / Draw mode / Erase mode   |
-| Delete, Backspace     | Delete the selected elements           |
-| Esc                   | Clear the selection                    |
-| Ctrl+A / C / X / V    | Select all / copy / cut / paste        |
-| Ctrl+Z / Ctrl+Y       | Undo / redo (Ctrl+Shift+Z also redoes) |
-| H                     | Mirror horizontally                    |
-| Alt (hold)            | Bypass snapping                        |
-| Ctrl+wheel            | Zoom                                   |
-| Ctrl+S / Ctrl+Shift+S | Save / save as download                |
+| Key                   | Action                                             |
+| --------------------- | -------------------------------------------------- |
+| Space                 | Play / pause                                       |
+| Home                  | Go to start                                        |
+| [ / ]                 | Playback speed −0.05 / +0.05                       |
+| V / B / E             | Select mode / Draw mode / Erase mode               |
+| Delete, Backspace     | Delete the selected elements                       |
+| Esc                   | Clear the selection                                |
+| Ctrl+A / C / X / V    | Select all / copy / cut / paste                    |
+| Ctrl+Z / Ctrl+Y       | Undo / redo (Ctrl+Shift+Z also redoes)             |
+| H                     | Mirror horizontally                                |
+| S / M                 | Split Slides into Wipes / Merge Wipes into a Slide |
+| Alt (hold)            | Bypass snapping                                    |
+| Ctrl+drag             | Move a copy of the selection                       |
+| Ctrl+D                | Duplicate                                          |
+| Ctrl+wheel            | Zoom                                               |
+| Ctrl+S / Ctrl+Shift+S | Save / save as download                            |
 
 While you are typing in a text field, only the save shortcuts work.

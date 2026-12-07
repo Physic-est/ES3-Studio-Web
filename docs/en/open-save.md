@@ -63,6 +63,15 @@ The **Load results** tab in the bottom panel shows what happened while loading.
 
 Lines starting with `[T3D]` are the log of the skin's script (the same as in the game; currently in Japanese).
 
+## Problems
+
+The **Problems** tab in the bottom panel lists problems in the floor notes. It updates as you edit, and the tab shows how many there are (red if there are errors, yellow if there are only warnings). Click a row to select that note and move the playhead to its beat.
+
+- **Errors**: duplicate notes, x or width that is not an integer from 0 to 255, a Slide point whose beat goes back before the previous point
+- **Warnings**: notes overlapping sideways on the same beat, a Slide point on the same beat as the previous point, notes sticking out of the lane, notes after the end of the song
+
+Fix duplicates and non-integer values all at once with **Remove duplicates** and **Round to integers** at the top (each is undone in one step).
+
 ## Saving
 
 ![The save menu](../images/en/save-menu.png)
