@@ -130,22 +130,27 @@ While a chart is open, the top bar (and the playback bar at the bottom in portra
 - **Space** plays / pauses, **Home** goes to the start. The toolbar shows the time, beat (beat:num/den) and BPM
 - **Playback speed**: the button right of the BPM (1×) slows playback down to 0.2–1×. The slider moves in steps of 0.05, and the buttons below set 0.25, 0.5, 0.75 or 1×. **[** / **]** change it by 0.05. Use it to check fast effects or Multi-Scroll slowly. The song's pitch does not change
 - The preview runs the skin's own script, so it looks the same as in the game. Changes appear after a short moment
+- **Full screen**: the button at the top right of the preview (F) shows only the preview, filling the screen. Press it again, or press **Esc**, to go back. While in full screen, use the play button at the top left (Space) to play. On phones, the address bar is hidden too where the browser supports it
 - **Effects**: the gear at the top left of the preview turns Tap / Hold effects on (off by default)
 - **Skin settings**: the same gear changes Note Thickness, Note Opacity, Lane Scale and Lane Angle. They are the same as the skin settings in the game and are not saved to the chart
 - **Music volume**: the speaker button left of the playback speed changes the volume of the song or mutes only the song. The tap sound and the metronome do not change. The volume is also used when exporting a video
 - **Tap sound**: during playback, a sound plays at the head of floor and air notes (not for traces). Use ▾ to choose the sound (Type1–Type6) and the volume
 - **Metronome**: during playback, a click plays on every beat (higher pitch on the first beat of a measure). It has its own switch and volume (▾), separate from the tap sound. It stays on the beat when the playback speed is lowered
 
-## Editing in 3D (experimental)
+## Editing in 3D
 
-Turn on **Edit in 3D** under the flask (Experimental features) in the top bar, and an **Edit in 3D** button appears at the top left of the preview. Press it to place, select, move and erase elements right on the preview. Press it again (×) to go back. The first time, a short guide appears. Turning it off under the flask also removes the button.
+Press **Edit in 3D** at the top left of the preview to place, select, move and erase elements right on the preview. Press it again (×) to go back. The first time, a short guide appears.
+
+![Editing in 3D](../images/en/edit3d.png)
 
 - The bar at the top has **Select / Draw / Erase**, undo / redo, what to place (floor Tap, Wipe, Slide, flick; air AirTap, AirSlide, AirLift; Trace, Guide; keys 1–9) and view settings. When the bar is narrow, what to place and the view settings move into menus
 - It works like the timeline. Press to place, drag to stretch, and keep placing. Grab a selected element to move it, and drag its handles to change width, length or points. **Ctrl+drag** duplicates; **Shift+drag** moves only along time (beat) or only sideways (x). **Esc** goes back to before the drag
 - Before you place, a label next to the cursor says what will happen (beat and x, add a point, connect, and so on). Air elements are placed at the height of the air judgment line
-- Drag the **▲** above a Trace point to set x and height together on an upright plane at that time. Height snaps in steps of 32 (Alt: no snapping; Shift: keep x)
+- Draw a **Trace** point by point. Selecting it raises an upright panel: use the wheel to set the beat and click to set x and height. The timeline shows the panel's beat as a yellow line. Keep clicking to connect more points. **Esc** or right-click (**Finish line** on touch) ends the line. Height snaps in steps of 32 (Alt: no snapping), and points also snap to the ends of other Traces. Shift keeps the x of the previous point
+- To move a point, wheel back to its beat and drag it (on touch, hold briefly first). On a selected Trace, drag **●** on the line for x and height, or **○** on the floor for the beat. Connected points move together (**Ctrl**: detach and move just one)
 - **Time**: wheel or ↑↓ moves one beat-snap step (Shift for finer steps), PageUp / PageDown one bar. ← → moves the selection sideways
 - **View**: helper grid (G; beat and bar lines and the X grid), camera (C; at first an editing camera with camera effects off, press for the in-game camera), visible length (− / =, Ctrl+wheel)
+- You can also edit in **full screen** (F). **Esc** goes back when nothing is selected. The button next to a selected note opens its quick settings
 - **Touch**: swipe with one finger to move in time. Tap to select or place; hold a selected element briefly, then drag to move it. Long-press for box selection (in Draw mode, long-press and drag to stretch; in Erase mode, swipe to erase). A second finger cancels the current action
 - During playback you can only watch
 

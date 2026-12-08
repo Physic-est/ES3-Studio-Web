@@ -77,7 +77,10 @@ let n=a();t.exports.FENGARI_AUTHORS=n.FENGARI_AUTHORS,t.exports.FENGARI_COPYRIGH
 --   EX_TEXT     拡張ファイル（lane3d.ex）の中身\r
 --   SETTINGS    カスタム設定 { ['Lane Scale'] = 100, ... }\r
 -- 公開する関数:\r
---   ENGINE_FRAME(now)  その時刻まで進め、表示中の Grid を OUT（数値の列）に書く。戻り値は Grid の数\r
+--   ENGINE_FRAME(now, still)  その時刻まで進め、表示中の Grid を OUT（数値の列）に書く。戻り値は Grid の数。\r
+--                      still（3D 編集で止めている間）なら、Tap / Hold のエフェクトを書き出さず、\r
+--                      判定線にちょうど重なるノーツも残す\r
+--   ENGINE_PATCH(remove, add)   床のノーツを差し替える（remove は nid の列、add はノーツの列）。エンジンは作り直さない\r
 --   TEX_NAMES          テクスチャ名の列（OUT の画像番号はここの添字）\r
 \r
 -- 作った順の Grid（中身の表を直接持つ。毎フレーム全部をなめるので名前で引かない）\r
@@ -112,6 +115,8 @@ local function newObj(name)\r
     local g = newObj(full)\r
     g.__raw.tex = tex\r
     g.__raw.texId = texId(tex)\r
+    -- Tap / Hold のエフェクト（スキンの HitFxConf.Tex）\r
+    g.__raw.hitFx = tex ~= nil and string.sub(tex, 1, 9) == 'fx-light-'\r
     g.__raw.parentRaw = raw\r
     g.__raw.seq = #gridRaws + 1\r
     raw.children[n] = g\r
@@ -141,15 +146,28 @@ local notes = CHART.notes\r
 local W = ENGINE_WINDOW or 2462\r
 \r
 local fx = CHART.fx\r
-local function Pos(t)\r
-  local p, last, v = 0, 0, 1\r
-  for _, e in ipairs(fx) do\r
-    if e.t > t then break end\r
+-- Pos はノーツごと・3D 編集の投影の点ごとに何度も呼ぶので、scroll / jump の行ごとの位置・速さを先に出しておき、\r
+-- 二分探索で引く（頭から足し上げるのと同じ順で計算するので、値は変わらない）。\r
+-- fxM は頭からの時刻の最大: 頭から見て、時刻が t を超える最初の行の手前で止まる（並んでいなくても前と同じ所）\r
+local fxP, fxL, fxV, fxM = { [0] = 0 }, { [0] = 0 }, { [0] = 1 }, { [0] = -math.huge }\r
+do\r
+  local p, last, v, m = 0, 0, 1, -math.huge\r
+  for i, e in ipairs(fx) do\r
     p = p + (e.t - last) * v\r
     last = e.t\r
     if e.kind == 'jump' then p = p + e.v * v else v = e.v end\r
+    if e.t > m then m = e.t end\r
+    fxP[i], fxL[i], fxV[i], fxM[i] = p, last, v, m\r
   end\r
-  return p + (t - last) * v\r
+end\r
+local nFx = #fxP\r
+local function Pos(t)\r
+  local lo, hi = 0, nFx\r
+  while lo < hi do\r
+    local mid = (lo + hi + 1) // 2\r
+    if fxM[mid] <= t then lo = mid else hi = mid - 1 end\r
+  end\r
+  return fxP[lo] + (t - fxL[lo]) * fxV[lo]\r
 end\r
 \r
 local function arr(list)\r
@@ -158,7 +176,7 @@ local function arr(list)\r
   return a\r
 end\r
 \r
-for _, n in ipairs(notes) do\r
+local function prepare(n)\r
   local s = n.segs\r
   if #s > 0 then\r
     local a = { Length = #s }\r
@@ -170,6 +188,7 @@ for _, n in ipairs(notes) do\r
   n.pos = { [0] = Pos(n.time) }\r
   for i, sg in ipairs(s) do n.pos[i] = Pos(n.time + sg.time) end\r
 end\r
+for _, n in ipairs(notes) do prepare(n) end\r
 \r
 Module = {\r
   GetNumber = function(_, k) return SETTINGS[k] or 0 end,\r
@@ -247,17 +266,62 @@ math.randomseed(1)\r
 local chunk, err = load(SCRIPT_SRC, '=legacy-script.lua')\r
 if chunk == nil then error(err) end\r
 chunk()\r
+-- 3D 編集で止めている間は、判定線にちょうど重なるノーツを Auto に叩かせない（叩くと消える）。\r
+-- 時刻は ms に丸めているので、その分も余らせる\r
+local STILL_SLACK = 2\r
+local still = false\r
+local updateAuto = T3DUpdateAuto\r
+if updateAuto ~= nil then\r
+  T3DUpdateAuto = function(t) return updateAuto(still and t - STILL_SLACK or t) end\r
+end\r
+-- 途中へ飛んだ・時間を戻したときに流れている Hold/Slide は、始点を叩いていないので「切れた」（灰色）にされる。\r
+-- プレビューは全部叩く（Auto）ので、押さえている途中にする\r
+T3DBreakHold = function(h)\r
+  h.auto, h.pending = true, 1\r
+  T3DAttachHoldFx('floor', h.info.nid, now)\r
+end\r
 T3DLegacyChartPath = function() return 'chart/' .. CHART.mcName end\r
 \r
 Init()\r
 OnProcessNote()\r
+local function noteBefore(a, b) if a.time ~= b.time then return a.time < b.time end return a.nid < b.nid end\r
+-- toEngineChart は notes を（時刻, nid）の順に並べて渡す。並んでいれば、仮想ノーツだけを並べて後ろから混ぜる\r
+-- （全部を table.sort すると、比較の関数を何万回も呼んで遅い）。（時刻, nid）は同じものが無いので、並びは同じになる\r
+local base = #notes\r
+local inOrder = true\r
+for i = 2, base do\r
+  local a, b = notes[i - 1], notes[i]\r
+  if b.time < a.time or (b.time == a.time and b.nid < a.nid) then inOrder = false; break end\r
+end\r
 for _, v in ipairs(virtuals) do\r
   v.nid = #notes + 1\r
   v.last = v.time\r
   v.pos = { [0] = Pos(v.time) }\r
   notes[#notes + 1] = v\r
 end\r
-table.sort(notes, function(a, b) if a.time ~= b.time then return a.time < b.time end return a.nid < b.nid end)\r
+if inOrder then\r
+  -- 仮想ノーツはふつう時刻の順に足される（nid は足した順）。並んでいなければ並べる\r
+  local vs, vOrder = {}, true\r
+  for i = base + 1, #notes do\r
+    local v = notes[i]\r
+    local n = #vs\r
+    if n > 0 and v.time < vs[n].time then vOrder = false end\r
+    vs[n + 1] = v\r
+  end\r
+  if not vOrder then table.sort(vs, noteBefore) end\r
+  local i, j, k = base, #vs, #notes\r
+  while j >= 1 do\r
+    local a, b = vs[j], notes[i]\r
+    if b ~= nil and i >= 1 and (a.time < b.time or (a.time == b.time and a.nid < b.nid)) then\r
+      notes[k] = b; i = i - 1\r
+    else\r
+      notes[k] = a; j = j - 1\r
+    end\r
+    k = k - 1\r
+  end\r
+else\r
+  table.sort(notes, noteBefore)\r
+end\r
 \r
 local active = {}\r
 local cand, spawnIdx, Lookahead = {}, 1, math.max(12000, W * 1.5)\r
@@ -288,7 +352,7 @@ local function emit()\r
   for g in pairs(visible) do\r
     local p = g.parentRaw\r
     local isMod = p.poolName ~= nil\r
-    if (not isMod or inUse[p]) and g.v[3] then\r
+    if (not isMod or inUse[p]) and g.v[3] and not (still and g.hitFx) then\r
       local px, py, ps = 0, 0, 1\r
       if isMod then px, py, ps = p.X or 0, p.Y or 0, p.Scale or 1 end\r
       o[k + 1] = g.texId\r
@@ -309,10 +373,39 @@ local function emit()\r
   return count\r
 end\r
 \r
-function ENGINE_FRAME(t)\r
-  now = math.floor(t + 0.5)\r
-  if lastNow ~= nil and now < lastNow - 1 then rewind() end\r
-  lastNow = now\r
+--- 床のノーツだけを差し替える。時刻・空中要素・カメラなどはそのままなので、エンジンを作り直すより速い。\r
+--- add の nid は、今のノーツ（仮想ノーツも）と重ならないものを付けて渡す\r
+function ENGINE_PATCH(remove, add)\r
+  local gone = {}\r
+  for _, nid in ipairs(remove) do\r
+    gone[nid] = true\r
+    local m = active[nid]\r
+    if m ~= nil then\r
+      table.insert(modPool[m.__raw.poolName].free, m)\r
+      active[nid] = nil\r
+    end\r
+  end\r
+  -- notes はスキンに渡した関数も見ているので、表を作り直さずに中身を詰める\r
+  local k = 0\r
+  for i = 1, #notes do\r
+    local n = notes[i]\r
+    if not gone[n.nid] then k = k + 1; notes[k] = n end\r
+  end\r
+  for i = #notes, k + 1, -1 do notes[i] = nil end\r
+  for _, n in ipairs(add) do\r
+    prepare(n)\r
+    local lo, hi = 1, #notes + 1\r
+    while lo < hi do\r
+      local mid = (lo + hi) // 2\r
+      if noteBefore(notes[mid], n) then lo = mid + 1 else hi = mid end\r
+    end\r
+    table.insert(notes, lo, n)\r
+  end\r
+  cand, spawnIdx = {}, 1\r
+end\r
+\r
+--- スキンを now の 1 フレーム進める\r
+local function step()\r
   local ok, e = pcall(Update)\r
   if not ok and #ERRORS < 5 then ERRORS[#ERRORS + 1] = 'Update: ' .. tostring(e) end\r
   local pnow = Pos(now)\r
@@ -351,6 +444,18 @@ function ENGINE_FRAME(t)\r
     end\r
   end\r
   for ci = keep + 1, #cand do cand[ci] = nil end\r
+end\r
+\r
+function ENGINE_FRAME(t, isStill)\r
+  now = math.floor(t + 0.5)\r
+  -- 再生を止めたら、再生中に叩いたノーツを戻す\r
+  local stopped = isStill and not still and lastNow ~= nil\r
+  still = isStill\r
+  if lastNow ~= nil and (stopped or now < lastNow - 1) then rewind() end\r
+  lastNow = now\r
+  -- 戻した最初のフレームは空中要素がまだ無いので、止めたときは続けてもう 1 フレーム進める（ちらつかないように）\r
+  if stopped then step() end\r
+  step()\r
   return emit()\r
 end\r
 \r
@@ -503,14 +608,16 @@ end\r
 --- 戻り値は {sx, sy, z, ok, ...}（z はワールドの奥行き。ok はカメラの後ろなら 0）\r
 function ENGINE_PROJECT(pts)\r
   local out = {}\r
-  local cache = {}\r
+  -- グループごとの奥行きの係数と、timinggroup のあるグループか（点ごとに聞き直さない）\r
+  local cache, tgOf = {}, {}\r
   local pnow = Pos(now)\r
   local n = 0\r
   for i = 1, #pts, 4 do\r
     local t, x, h, g = pts[i], pts[i + 1], pts[i + 2], pts[i + 3]\r
     local k = cache[g]\r
-    if k == nil then k = depthPerPos(g); cache[g] = k end\r
-    local z = depthAt(t, g, k, pnow)\r
+    if k == nil then k = depthPerPos(g); cache[g] = k; tgOf[g] = T3DTgOf(g) ~= nil end\r
+    local z\r
+    if tgOf[g] then z = T3DElemZ(t, now, g) else z = (Pos(t) - pnow) * k end\r
     local sx, sy = T3DProject(T3DWorldX(x), T3DWorldY(h), z)\r
     if sx == nil then\r
       out[n + 1], out[n + 2], out[n + 3], out[n + 4] = 0, 0, z, 0\r
@@ -527,4 +634,4 @@ function ENGINE_INFO()\r
   local lead = T3DLeadMs()\r
   return T3DTimeZ(now + lead, now), lead, now\r
 end\r
-`;function z(e){return e==null?`nil`:typeof e==`number`?Number.isFinite(e)?String(e):`0`:typeof e==`boolean`?String(e):typeof e==`string`?JSON.stringify(e).replace(/\\u([0-9a-f]{4})/gi,(e,t)=>`\\u{${t}}`):Array.isArray(e)?`{${e.map(z).join(`,`)}}`:`{${Object.entries(e).filter(([,e])=>e!==void 0).map(([e,t])=>`[${JSON.stringify(e)}]=${z(t)}`).join(`,`)}}`}function se(e,t,n){L.lua.lua_pushstring(e,(0,L.to_luastring)(n)),L.lua.lua_setglobal(e,(0,L.to_luastring)(t))}function B(e,t,n){if(L.lauxlib.luaL_loadbuffer(e,(0,L.to_luastring)(n),null,(0,L.to_luastring)(t))!==0||L.lua.lua_pcall(e,0,0,0)!==0)throw Error(`${t}: ${L.lua.lua_tojsstring(e,-1)}`)}function V(e,t,n=1){L.lua.lua_getglobal(e,(0,L.to_luastring)(t));let r=[];if(L.lua.lua_istable(e,-1)){let t=Number(L.lua.lua_rawlen(e,-1));for(let i=n;i<=t;i++)L.lua.lua_rawgeti(e,-1,i),r.push(L.lua.lua_tojsstring(e,-1)),L.lua.lua_pop(e,1)}return L.lua.lua_pop(e,1),r}var ce=class extends Error{log;constructor(e,t){super(e),this.log=t}};function H(e,t,n){if(L.lua.lua_pcall(e,t,n,0)!==0){let t=L.lua.lua_tojsstring(e,-1);throw L.lua.lua_pop(e,1),Error(t)}}function le(e,t,n,r){L.lua.lua_getglobal(e,(0,L.to_luastring)(t));for(let t of n)L.lua.lua_pushnumber(e,t);H(e,n.length,r);let i=[];for(let t=r;t>=1;t--)i.push(L.lua.lua_isnil(e,-t)?null:L.lua.lua_tonumber(e,-t));return L.lua.lua_pop(e,r),i}const ue=([e,t,n])=>e===null||t===null?null:{t:e,x:t,h:n??0};function de(e,t,n,r={},i){let a=12345;Math.random=()=>{a=a+0x6d2b79f5|0;let e=Math.imul(a^a>>>15,1|a);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296};let o=L.lauxlib.luaL_newstate();L.lualib.luaL_openlibs(o),se(o,`SCRIPT_SRC`,e),se(o,`EX_TEXT`,n),se(o,`MC_TEXT`,t.mcText),B(o,`setup`,`CHART=${z({notes:t.notes,bpms:t.bpms,fx:t.fx,mcName:t.mcName})} CHART.mcText=MC_TEXT SETTINGS=${z(r)} ENGINE_WINDOW=${z(i)}`),B(o,`print`,`LOG={} print=function(...) local t={} for i=1,select('#',...) do t[#t+1]=tostring((select(i,...))) end LOG[#LOG+1]=table.concat(t,' ') end`);try{B(o,`engine`,R)}catch(e){throw new ce(e instanceof Error?e.message:String(e),V(o,`LOG`))}let s=0;return{log:V(o,`LOG`),frame(e){if(L.lua.lua_getglobal(o,(0,L.to_luastring)(`ENGINE_FRAME`)),L.lua.lua_pushnumber(o,e),L.lua.lua_pcall(o,1,1,0)!==0){let e=L.lua.lua_tojsstring(o,-1);throw L.lua.lua_pop(o,1),Error(e)}let t=L.lua.lua_tointeger(o,-1);L.lua.lua_pop(o,1),L.lua.lua_getglobal(o,(0,L.to_luastring)(`OUT`));let n=new Float32Array(t*13);for(let e=0;e<n.length;e++)L.lua.lua_rawgeti(o,-1,e+1),n[e]=L.lua.lua_tonumber(o,-1),L.lua.lua_pop(o,1);L.lua.lua_pop(o,1);let r=V(o,`TEX_NAMES`,s+1);return s+=r.length,{count:t,data:n,newTex:r,errors:V(o,`ERRORS`)}},pick(e,t,n=0,r=0){return ue(le(o,`ENGINE_PICK`,[e,t,n,r],3))},pickAt(e,t,n,r){return ue(le(o,`ENGINE_PICK_AT`,[e,t,n,r],3))},project(e){L.lua.lua_getglobal(o,(0,L.to_luastring)(`ENGINE_PROJECT`)),L.lua.lua_createtable(o,e.length,0);for(let t=0;t<e.length;t++)L.lua.lua_pushnumber(o,e[t]),L.lua.lua_rawseti(o,-2,t+1);H(o,1,1);let t=e.length/4,n=new Float32Array(t*4);for(let e=0;e<n.length;e++)L.lua.lua_rawgeti(o,-1,e+1),n[e]=L.lua.lua_tonumber(o,-1),L.lua.lua_pop(o,1);return L.lua.lua_pop(o,1),n},info(){let[e,t,n]=le(o,`ENGINE_INFO`,[],3);return{depth:e??0,lead:t??0,now:n??0}}}}let fe=null,U=!1;function W(e,t){let n=e.info();return t.kind===`project`?{kind:`project`,out:e.project(t.pts),info:n}:{kind:`pick`,hit:t.kind===`pick`?e.pick(t.sx,t.sy,t.group,t.h):e.pickAt(t.sx,t.sy,t.group,t.t),info:n}}function pe(e,t=[]){self.postMessage(e,t)}self.onmessage=e=>{let t=e.data;if(t.type===`load`){fe=null,U=!1;try{fe=de(t.script,t.chart,t.ex,t.settings,t.window),pe({type:`loaded`,log:fe.log})}catch(e){pe({type:`loaded`,log:e instanceof ce?e.log:[]}),pe({type:`error`,message:e instanceof Error?e.message:String(e)})}}else if(t.type===`query`){if(!fe||!U){pe({type:`query`,id:t.id,r:null});return}try{pe({type:`query`,id:t.id,r:W(fe,t.q)})}catch(e){pe({type:`query`,id:t.id,r:null}),pe({type:`error`,message:e instanceof Error?e.message:String(e)})}}else if(t.type===`frame`&&fe){let e=performance.now();try{let n=fe.frame(t.now);U=!0,pe({type:`frame`,id:t.id,...n,ms:performance.now()-e},[n.data.buffer])}catch(e){pe({type:`error`,message:e instanceof Error?e.message:String(e)})}}};
+`;function z(e){return e==null?`nil`:typeof e==`number`?Number.isFinite(e)?String(e):`0`:typeof e==`boolean`?String(e):typeof e==`string`?JSON.stringify(e).replace(/\\u([0-9a-f]{4})/gi,(e,t)=>`\\u{${t}}`):Array.isArray(e)?`{${e.map(z).join(`,`)}}`:`{${Object.entries(e).filter(([,e])=>e!==void 0).map(([e,t])=>`[${JSON.stringify(e)}]=${z(t)}`).join(`,`)}}`}function se(e,t,n){L.lua.lua_pushstring(e,(0,L.to_luastring)(n)),L.lua.lua_setglobal(e,(0,L.to_luastring)(t))}function B(e,t,n){if(L.lauxlib.luaL_loadbuffer(e,(0,L.to_luastring)(n),null,(0,L.to_luastring)(t))!==0||L.lua.lua_pcall(e,0,0,0)!==0)throw Error(`${t}: ${L.lua.lua_tojsstring(e,-1)}`)}function V(e,t,n=1){L.lua.lua_getglobal(e,(0,L.to_luastring)(t));let r=[];if(L.lua.lua_istable(e,-1)){let t=Number(L.lua.lua_rawlen(e,-1));for(let i=n;i<=t;i++)L.lua.lua_rawgeti(e,-1,i),r.push(L.lua.lua_tojsstring(e,-1)),L.lua.lua_pop(e,1)}return L.lua.lua_pop(e,1),r}var ce=class extends Error{log;constructor(e,t){super(e),this.log=t}};function H(e,t,n){if(L.lua.lua_pcall(e,t,n,0)!==0){let t=L.lua.lua_tojsstring(e,-1);throw L.lua.lua_pop(e,1),Error(t)}}function le(e,t,n,r){L.lua.lua_getglobal(e,(0,L.to_luastring)(t));for(let t of n)L.lua.lua_pushnumber(e,t);H(e,n.length,r);let i=[];for(let t=r;t>=1;t--)i.push(L.lua.lua_isnil(e,-t)?null:L.lua.lua_tonumber(e,-t));return L.lua.lua_pop(e,r),i}const ue=([e,t,n])=>e===null||t===null?null:{t:e,x:t,h:n??0};function de(e,t,n,r={},i){let a=12345;Math.random=()=>{a=a+0x6d2b79f5|0;let e=Math.imul(a^a>>>15,1|a);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296};let o=L.lauxlib.luaL_newstate();L.lualib.luaL_openlibs(o),se(o,`SCRIPT_SRC`,e),se(o,`EX_TEXT`,n),se(o,`MC_TEXT`,t.mcText),B(o,`setup`,`CHART=${z({notes:t.notes,bpms:t.bpms,fx:t.fx,mcName:t.mcName})} CHART.mcText=MC_TEXT SETTINGS=${z(r)} ENGINE_WINDOW=${z(i)}`),B(o,`print`,`LOG={} print=function(...) local t={} for i=1,select('#',...) do t[#t+1]=tostring((select(i,...))) end LOG[#LOG+1]=table.concat(t,' ') end`);try{B(o,`engine`,R)}catch(e){throw new ce(e instanceof Error?e.message:String(e),V(o,`LOG`))}let s=0;return{log:V(o,`LOG`),frame(e,t=!1){if(L.lua.lua_getglobal(o,(0,L.to_luastring)(`ENGINE_FRAME`)),L.lua.lua_pushnumber(o,e),L.lua.lua_pushboolean(o,t),L.lua.lua_pcall(o,2,1,0)!==0){let e=L.lua.lua_tojsstring(o,-1);throw L.lua.lua_pop(o,1),Error(e)}let n=L.lua.lua_tointeger(o,-1);L.lua.lua_pop(o,1),L.lua.lua_getglobal(o,(0,L.to_luastring)(`OUT`));let r=new Float32Array(n*13);for(let e=0;e<r.length;e++)L.lua.lua_rawgeti(o,-1,e+1),r[e]=L.lua.lua_tonumber(o,-1),L.lua.lua_pop(o,1);L.lua.lua_pop(o,1);let i=V(o,`TEX_NAMES`,s+1);return s+=i.length,{count:n,data:r,newTex:i,errors:V(o,`ERRORS`)}},patch(e,t){B(o,`patch`,`ENGINE_PATCH(${z(e)},${z(t)})`)},pick(e,t,n=0,r=0){return ue(le(o,`ENGINE_PICK`,[e,t,n,r],3))},pickAt(e,t,n,r){return ue(le(o,`ENGINE_PICK_AT`,[e,t,n,r],3))},project(e){L.lua.lua_getglobal(o,(0,L.to_luastring)(`ENGINE_PROJECT`)),L.lua.lua_createtable(o,e.length,0);for(let t=0;t<e.length;t++)L.lua.lua_pushnumber(o,e[t]),L.lua.lua_rawseti(o,-2,t+1);H(o,1,1);let t=e.length/4,n=new Float32Array(t*4);for(let e=0;e<n.length;e++)L.lua.lua_rawgeti(o,-1,e+1),n[e]=L.lua.lua_tonumber(o,-1),L.lua.lua_pop(o,1);return L.lua.lua_pop(o,1),n},info(){let[e,t,n]=le(o,`ENGINE_INFO`,[],3);return{depth:e??0,lead:t??0,now:n??0}}}}let fe=null,U=!1;function W(e,t){let n=e.info();return t.kind===`project`?{kind:`project`,out:e.project(t.pts),info:n}:{kind:`pick`,hit:t.kind===`pick`?e.pick(t.sx,t.sy,t.group,t.h):e.pickAt(t.sx,t.sy,t.group,t.t),info:n}}function pe(e,t=[]){self.postMessage(e,t)}self.onmessage=e=>{let t=e.data;if(t.type===`load`){fe=null,U=!1;try{fe=de(t.script,t.chart,t.ex,t.settings,t.window),pe({type:`loaded`,log:fe.log})}catch(e){let t=e instanceof ce?e.log:[],n=e instanceof Error?e.message:String(e);pe({type:`loaded`,log:t,error:n}),pe({type:`error`,message:n})}}else if(t.type===`unload`)fe=null,U=!1;else if(t.type===`patch`)try{fe?.patch(t.remove,t.add)}catch(e){pe({type:`error`,message:e instanceof Error?e.message:String(e)})}else if(t.type===`query`){if(!fe||!U){pe({type:`query`,id:t.id,r:null});return}try{pe({type:`query`,id:t.id,r:W(fe,t.q)})}catch(e){pe({type:`query`,id:t.id,r:null}),pe({type:`error`,message:e instanceof Error?e.message:String(e)})}}else if(t.type===`frame`&&fe){let e=performance.now();try{let n=fe.frame(t.now,t.still);U=!0,pe({type:`frame`,id:t.id,...n,ms:performance.now()-e},[n.data.buffer])}catch(e){pe({type:`error`,message:e instanceof Error?e.message:String(e)})}}};
