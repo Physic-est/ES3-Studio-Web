@@ -1,3 +1,7 @@
+© Physic_est。未经许可，禁止修改、再发布 ES3 Studio 以及其中包含的皮肤（Extra-Slide v3），或将其收录到其他软件中。
+© Physic_est。ES3 Studio と、同梱しているスキン（Extra-Slide v3）の、無断での改変・再配布・ほかのソフトへの同梱を禁止します。
+© Physic_est. Modifying or redistributing ES3 Studio and the included skin (Extra-Slide v3), or bundling them into other software, without permission is prohibited.
+
 ES3 Studio に含まれるオープンソースのソフトウェアとフォントのライセンス
 Licenses of the open-source software and fonts included in ES3 Studio
 ES3 Studio 包含的开源软件和字体的许可证

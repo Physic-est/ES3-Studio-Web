@@ -13,6 +13,8 @@ ES3 Studio 是一款在浏览器中运行的编辑器，用来制作 Malody V �
 - 谱面和文件不会被上传，所有处理都在你的电脑上完成
 - [使用说明](docs/zh/index.md)
 
+© Physic_est。未经许可，禁止修改、再发布 ES3 Studio 以及其中包含的皮肤（Extra-Slide v3），或将其收录到其他软件中。
+
 ## 日本語
 
 ES3 Studio は、Malody V の Slide 用スキン **Extra-Slide v3** の拡張ファイル `lane3d.ex` を作る、ブラウザで動くエディターです。
@@ -21,6 +23,8 @@ ES3 Studio は、Malody V の Slide 用スキン **Extra-Slide v3** の拡張フ
 - 上のアドレスを開けば、インストールなしで使えます（パソコンの Chrome / Edge を推奨）
 - 譜面やファイルがどこかへ送られることはなく、すべてお使いのパソコンの中で動きます
 - [使い方](docs/ja/index.md)
+
+© Physic_est。ES3 Studio と、同梱しているスキン（Extra-Slide v3）の、無断での改変・再配布・ほかのソフトへの同梱を禁止します。
 
 ## English
 
@@ -31,7 +35,8 @@ Place air notes, traces, camera moves and screen effects on a timeline while wat
 - Your charts and files are never uploaded; everything runs on your computer
 - [User guide](docs/en/index.md)
 
+© Physic_est. Modifying or redistributing ES3 Studio and the included skin (Extra-Slide v3), or bundling them into other software, without permission is prohibited.
+
 ---
 
-© Physic_est. ES3 Studio and the Extra-Slide v3 skin files included for the preview (`skin/`) are not licensed for reuse.
-Open-source software and fonts included in ES3 Studio: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)
+Open-source software and fonts included in ES3 Studio / 同梱しているオープンソースのソフトウェアとフォント / 包含的开源软件和字体: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)

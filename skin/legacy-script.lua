@@ -1,6 +1,10 @@
 --##############################################################################
 -- Extra-Slide v3 - 3Dレーンモード
 --
+-- © Physic_est。未经许可，禁止修改、再发布本皮肤（Extra-Slide v3）的脚本，或将其收录到其他软件中。
+-- © Physic_est。本スキン（Extra-Slide v3）のスクリプトの、無断での改変・再配布・ほかのソフトへの同梱を禁止します。
+-- © Physic_est. Modifying or redistributing this skin's (Extra-Slide v3) scripts, or bundling them into other software, without permission is prohibited.
+--
 -- Slide譜面を独自の3Dレーンで遊ぶ Free Mode スキン。
 -- 全要素(床・ノーツ・帯・空中要素・演出)を Lua 側の手動投影 T3DProject() で描くので、
 -- カメラ(Cam)を書き換えるだけで画面全体が一斉に追従する。
