@@ -15,6 +15,7 @@
   --card: #ffffff;
   --accent: #0891b2;
   --code: #eef1f5;
+  --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -25,6 +26,7 @@
     --card: #151922;
     --accent: #22d3ee;
     --code: #1c212c;
+    --on-accent: #0d0f14;
   }
 }
 * {
@@ -51,10 +53,17 @@ header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
+  gap: 6px 20px;
   padding: 10px 24px;
   border-bottom: 1px solid var(--line);
   background: var(--card);
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* 広い画面では入れ物を無くし、中身をヘッダーに並べる */
+header .bar,
+header .panel {
+  display: contents;
 }
 header a {
   color: var(--muted);
@@ -64,23 +73,25 @@ header a:hover,
 header [aria-current] {
   color: var(--fg);
 }
-header .app {
-  padding: 4px 12px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-}
-header .app:hover {
-  color: #fff;
-  opacity: 0.9;
-}
+header .app,
 header .skin {
-  padding: 3px 11px;
+  padding: 5px 12px;
   border: 1px solid var(--accent);
   border-radius: 8px;
-  color: var(--accent);
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
+}
+header .app {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+header .app:hover {
+  color: var(--on-accent);
+  opacity: 0.88;
+}
+header .skin {
+  color: var(--accent);
 }
 header .skin:hover {
   color: var(--accent);
@@ -88,13 +99,12 @@ header .skin:hover {
 }
 header .skin small {
   font-weight: 400;
-  opacity: 0.8;
+  opacity: 0.75;
 }
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  /* 入らないときは細く押し込まず、次の行へ回す */
+  gap: 4px 18px;
   flex: 1 1 auto;
 }
 nav [aria-current] {
@@ -103,7 +113,205 @@ nav [aria-current] {
 .langs {
   display: flex;
   gap: 12px;
-  font-size: 14px;
+  font-size: 13px;
+}
+header .menu {
+  display: none;
+}
+/* 1 列に入らない幅: 上にボタンと言語、下にページを並べる */
+@media (min-width: 1025px) and (max-width: 1339px) {
+  header .langs {
+    margin-left: auto;
+  }
+  header nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* 狭い画面: ボタンだけを帯に出し、ページと言語はメニューの中へ */
+@media (max-width: 1024px) {
+  header {
+    display: block;
+    padding: 0;
+  }
+  header .bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 6px 0 16px;
+    background: var(--card);
+  }
+  header .bar .skin {
+    margin-left: auto;
+  }
+  header .menu {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  header .menu:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  /* 三本線。開くと × になる */
+  header .menu span,
+  header .menu span::before,
+  header .menu span::after {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    transition:
+      transform 0.2s,
+      background-color 0.2s;
+  }
+  header .menu span {
+    position: relative;
+  }
+  header .menu span::before,
+  header .menu span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+  header .menu span::before {
+    transform: translateY(-5px);
+  }
+  header .menu span::after {
+    transform: translateY(5px);
+  }
+  header.open .menu span {
+    background-color: transparent;
+  }
+  header.open .menu span::before {
+    transform: rotate(45deg);
+  }
+  header.open .menu span::after {
+    transform: rotate(-45deg);
+  }
+  header .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 10px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  header.js .panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    max-height: calc(100dvh - 53px);
+    overflow-y: auto;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.12);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.16s,
+      transform 0.16s,
+      visibility 0.16s;
+  }
+  header.open .panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  /* メニューの外を薄暗くする（押すと閉じる） */
+  header.js::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgb(0 0 0 / 0.28);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.16s,
+      visibility 0.16s;
+  }
+  header.open::before {
+    visibility: visible;
+    opacity: 1;
+  }
+  header nav {
+    flex-direction: column;
+    gap: 0;
+  }
+  header nav a {
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: var(--fg);
+  }
+  header nav [aria-current] {
+    background: var(--code);
+    color: var(--accent);
+  }
+  /* 言語は、三つに割ったスイッチ */
+  header .langs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--code);
+  }
+  header .langs a,
+  header .langs span {
+    padding: 4px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  header .langs [aria-current] {
+    background: var(--card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+    font-weight: 600;
+  }
+}
+/* スマホ: ボタンを詰め、スキンの版は省く */
+@media (max-width: 480px) {
+  header .bar {
+    gap: 6px;
+    padding-left: 12px;
+  }
+  header .app,
+  header .skin {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  header .bar .skin small {
+    display: none;
+  }
+}
+@media (max-width: 1024px) and (hover: hover) {
+  header .menu:hover,
+  header nav a:hover {
+    background: var(--code);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  header *,
+  header *::before,
+  header *::after,
+  header::before {
+    transition: none !important;
+  }
 }
 main {
   max-width: 980px;
@@ -155,7 +363,24 @@ code {
 </style>
 </head>
 <body>
-<header><a class="app" href="../../">Open ES3 Studio</a><a class="skin" href="../../download/Extra-Slide_v3-1.1.1.msp" download>Download skin <small>v1.1.1</small></a><nav><a href="index.html">ES3 Studio</a><a href="open-save.html" aria-current="page">Open and save</a><a href="timeline.html">Timeline</a><a href="properties.html">Properties and elements</a><a href="meta.html">Chart info (Meta)</a><a href="flow.html">Scroll</a></nav><div class="langs"><a href="../zh/open-save.html" hreflang="zh-CN">简体中文</a><a href="../ja/open-save.html" hreflang="ja">日本語</a><span aria-current="true">English</span></div></header>
+<header>
+<div class="bar"><a class="app" href="../../">Open ES3 Studio</a><a class="skin" href="../../download/Extra-Slide_v3-1.1.2.msp" download>Download skin <small>v1.1.2</small></a><button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span></button></div>
+<div class="panel" id="menu"><nav><a href="index.html">ES3 Studio</a><a href="quickstart.html">Your first chart</a><a href="open-save.html" aria-current="page">Open and save</a><a href="timeline.html">Timeline</a><a href="properties.html">Properties and elements</a><a href="meta.html">Chart info (Meta)</a><a href="flow.html">Scroll</a></nav><div class="langs"><a href="../zh/open-save.html" hreflang="zh-CN">简体中文</a><a href="../ja/open-save.html" hreflang="ja">日本語</a><span aria-current="true">English</span></div></div>
+</header>
+<script>(function () {
+  var h = document.querySelector('header'), b = h.querySelector('.menu')
+  h.classList.add('js')
+  function set(open) {
+    h.classList.toggle('open', open)
+    b.setAttribute('aria-expanded', open)
+  }
+  b.addEventListener('click', function () { set(!h.classList.contains('open')) })
+  document.addEventListener('click', function (e) { if (e.target === h || !h.contains(e.target)) set(false) })
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && h.classList.contains('open')) { set(false); b.focus() }
+  })
+  matchMedia('(min-width: 1025px)').addEventListener('change', function () { set(false) })
+})()</script>
 <main><h1>Open and save</h1>
 <p><a href="index.html">← Back to the guide</a></p>
 <h2>New chart from a song</h2>

@@ -15,6 +15,7 @@
   --card: #ffffff;
   --accent: #0891b2;
   --code: #eef1f5;
+  --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -25,6 +26,7 @@
     --card: #151922;
     --accent: #22d3ee;
     --code: #1c212c;
+    --on-accent: #0d0f14;
   }
 }
 * {
@@ -51,10 +53,17 @@ header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
+  gap: 6px 20px;
   padding: 10px 24px;
   border-bottom: 1px solid var(--line);
   background: var(--card);
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* 広い画面では入れ物を無くし、中身をヘッダーに並べる */
+header .bar,
+header .panel {
+  display: contents;
 }
 header a {
   color: var(--muted);
@@ -64,23 +73,25 @@ header a:hover,
 header [aria-current] {
   color: var(--fg);
 }
-header .app {
-  padding: 4px 12px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-}
-header .app:hover {
-  color: #fff;
-  opacity: 0.9;
-}
+header .app,
 header .skin {
-  padding: 3px 11px;
+  padding: 5px 12px;
   border: 1px solid var(--accent);
   border-radius: 8px;
-  color: var(--accent);
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
+}
+header .app {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+header .app:hover {
+  color: var(--on-accent);
+  opacity: 0.88;
+}
+header .skin {
+  color: var(--accent);
 }
 header .skin:hover {
   color: var(--accent);
@@ -88,13 +99,12 @@ header .skin:hover {
 }
 header .skin small {
   font-weight: 400;
-  opacity: 0.8;
+  opacity: 0.75;
 }
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  /* 入らないときは細く押し込まず、次の行へ回す */
+  gap: 4px 18px;
   flex: 1 1 auto;
 }
 nav [aria-current] {
@@ -103,7 +113,205 @@ nav [aria-current] {
 .langs {
   display: flex;
   gap: 12px;
-  font-size: 14px;
+  font-size: 13px;
+}
+header .menu {
+  display: none;
+}
+/* 1 列に入らない幅: 上にボタンと言語、下にページを並べる */
+@media (min-width: 1025px) and (max-width: 1339px) {
+  header .langs {
+    margin-left: auto;
+  }
+  header nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* 狭い画面: ボタンだけを帯に出し、ページと言語はメニューの中へ */
+@media (max-width: 1024px) {
+  header {
+    display: block;
+    padding: 0;
+  }
+  header .bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 6px 0 16px;
+    background: var(--card);
+  }
+  header .bar .skin {
+    margin-left: auto;
+  }
+  header .menu {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  header .menu:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  /* 三本線。開くと × になる */
+  header .menu span,
+  header .menu span::before,
+  header .menu span::after {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    transition:
+      transform 0.2s,
+      background-color 0.2s;
+  }
+  header .menu span {
+    position: relative;
+  }
+  header .menu span::before,
+  header .menu span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+  header .menu span::before {
+    transform: translateY(-5px);
+  }
+  header .menu span::after {
+    transform: translateY(5px);
+  }
+  header.open .menu span {
+    background-color: transparent;
+  }
+  header.open .menu span::before {
+    transform: rotate(45deg);
+  }
+  header.open .menu span::after {
+    transform: rotate(-45deg);
+  }
+  header .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 10px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  header.js .panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    max-height: calc(100dvh - 53px);
+    overflow-y: auto;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.12);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.16s,
+      transform 0.16s,
+      visibility 0.16s;
+  }
+  header.open .panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  /* メニューの外を薄暗くする（押すと閉じる） */
+  header.js::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgb(0 0 0 / 0.28);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.16s,
+      visibility 0.16s;
+  }
+  header.open::before {
+    visibility: visible;
+    opacity: 1;
+  }
+  header nav {
+    flex-direction: column;
+    gap: 0;
+  }
+  header nav a {
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: var(--fg);
+  }
+  header nav [aria-current] {
+    background: var(--code);
+    color: var(--accent);
+  }
+  /* 言語は、三つに割ったスイッチ */
+  header .langs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--code);
+  }
+  header .langs a,
+  header .langs span {
+    padding: 4px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  header .langs [aria-current] {
+    background: var(--card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+    font-weight: 600;
+  }
+}
+/* スマホ: ボタンを詰め、スキンの版は省く */
+@media (max-width: 480px) {
+  header .bar {
+    gap: 6px;
+    padding-left: 12px;
+  }
+  header .app,
+  header .skin {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  header .bar .skin small {
+    display: none;
+  }
+}
+@media (max-width: 1024px) and (hover: hover) {
+  header .menu:hover,
+  header nav a:hover {
+    background: var(--code);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  header *,
+  header *::before,
+  header *::after,
+  header::before {
+    transition: none !important;
+  }
 }
 main {
   max-width: 980px;
@@ -155,7 +363,24 @@ code {
 </style>
 </head>
 <body>
-<header><a class="app" href="../../">打开 ES3 Studio</a><a class="skin" href="../../download/Extra-Slide_v3-1.1.1.msp" download>下载皮肤 <small>v1.1.1</small></a><nav><a href="index.html" aria-current="page">ES3 Studio</a><a href="open-save.html">打开与保存</a><a href="timeline.html">时间轴</a><a href="properties.html">属性与元素</a><a href="meta.html">谱面信息（Meta）</a><a href="flow.html">流速（Scroll）</a></nav><div class="langs"><span aria-current="true">简体中文</span><a href="../ja/index.html" hreflang="ja">日本語</a><a href="../en/index.html" hreflang="en">English</a></div></header>
+<header>
+<div class="bar"><a class="app" href="../../">打开 ES3 Studio</a><a class="skin" href="../../download/Extra-Slide_v3-1.1.2.msp" download>下载皮肤 <small>v1.1.2</small></a><button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="菜单"><span></span></button></div>
+<div class="panel" id="menu"><nav><a href="index.html" aria-current="page">ES3 Studio</a><a href="quickstart.html">第一张谱面</a><a href="open-save.html">打开与保存</a><a href="timeline.html">时间轴</a><a href="properties.html">属性与元素</a><a href="meta.html">谱面信息（Meta）</a><a href="flow.html">流速（Scroll）</a></nav><div class="langs"><span aria-current="true">简体中文</span><a href="../ja/index.html" hreflang="ja">日本語</a><a href="../en/index.html" hreflang="en">English</a></div></div>
+</header>
+<script>(function () {
+  var h = document.querySelector('header'), b = h.querySelector('.menu')
+  h.classList.add('js')
+  function set(open) {
+    h.classList.toggle('open', open)
+    b.setAttribute('aria-expanded', open)
+  }
+  b.addEventListener('click', function () { set(!h.classList.contains('open')) })
+  document.addEventListener('click', function (e) { if (e.target === h || !h.contains(e.target)) set(false) })
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && h.classList.contains('open')) { set(false); b.focus() }
+  })
+  matchMedia('(min-width: 1025px)').addEventListener('change', function () { set(false) })
+})()</script>
 <main><h1>ES3 Studio 使用说明</h1>
 <p>ES3 Studio 是一款在浏览器中运行的编辑器，用来制作 Malody V 的 Slide 皮肤 <strong>Extra-Slide v3（ES3）</strong> 的扩展文件 <code>lane3d.ex</code>。
 可以一边看按拍排列的时间轴和与游戏相同画面的 3D 预览，一边放置空中音符、描线、镜头演出和画面特效。</p>
@@ -169,8 +394,8 @@ code {
 </tr>
 </thead>
 <tbody><tr>
-<td>电脑</td>
-<td>Windows / macOS / Linux。不支持手机和平板</td>
+<td>设备</td>
+<td>推荐使用电脑（Windows / macOS / Linux）。Android 手机和平板也可以打开・查看・修改・保存</td>
 </tr>
 <tr>
 <td>浏览器</td>
@@ -185,8 +410,9 @@ code {
 <td>在游戏中确认时，请把皮肤设为 Extra-Slide v3</td>
 </tr>
 </tbody></table>
-<p>无需安装，打开网页即可使用。谱面和文件不会被上传到任何地方，所有处理都在你的电脑上完成。</p>
+<p>无需安装，打开网页即可使用。也可以从浏览器的菜单把它安装为应用。谱面和文件不会被上传到任何地方，所有处理都在你的电脑上完成。</p>
 <h2>开始使用</h2>
+<p>只有歌曲、还没有谱面时，请参阅 <a href="quickstart.html">第一张谱面</a>。</p>
 <ol>
 <li>点击画面中央或左上角的 <strong>「打开谱面文件夹」</strong>，选择谱面（<code>.mc</code>）所在的歌曲文件夹 → <a href="open-save.html">打开与保存</a></li>
 <li>在左侧时间轴上放置元素，在右下角的属性中调整数值 → <a href="timeline.html">时间轴</a> / <a href="properties.html">属性与元素</a></li>
@@ -224,8 +450,14 @@ code {
 </tbody></table>
 <p>拖动面板之间的边界可以调整大小。</p>
 <p>在帮助（？）菜单中可以打开使用说明・更新日志・许可证。首次打开新版本时会显示更新日志。</p>
+<h2>没有网络时</h2>
+<p>只要打开过一次，没有网络也能打开（使用说明也可以）。
+有新版本时，会在打开时于后台下载，<strong>关闭所有标签页（包括已安装的应用）后，下次打开时</strong>才会切换到新版本。</p>
+<p>一直停留在旧版本时，请关闭所有 ES3 Studio 的标签页和应用后重新打开。
+如果仍然没有变化，请在浏览器设置中清除本网站的数据（保存在浏览器中的谱面也会被删除，请先导出）。</p>
 <h2>页面</h2>
 <ul>
+<li><a href="quickstart.html">第一张谱面</a> — 从歌曲新建谱面，到在游戏中游玩</li>
 <li><a href="open-save.html">打开与保存</a> — 如何打开谱面文件夹、读取哪些文件、如何保存</li>
 <li><a href="timeline.html">时间轴</a> — 放置和移动元素、吸附、播放、快捷键</li>
 <li><a href="properties.html">属性与元素</a> — 编辑数值，以及元素的类型</li>

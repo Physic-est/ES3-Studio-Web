@@ -7,16 +7,18 @@ You place air notes, traces, camera moves and screen effects on a beat timeline 
 
 ## Requirements
 
-| Item     | Details                                                                                                           |
-| -------- | ----------------------------------------------------------------------------------------------------------------- |
-| Computer | Windows / macOS / Linux. Phones and tablets are not supported                                                     |
-| Browser  | **Chrome or Edge (recommended)**. In other browsers, saving works as a download                                   |
-| Chart    | A Malody V **Slide** chart with **Free Mode on** (the switch in the chart editor). You open the whole song folder |
-| Game     | To check your work in the game, select Extra-Slide v3 as the skin                                                 |
+| Item    | Details                                                                                                              |
+| ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Device  | A computer (Windows / macOS / Linux) is recommended. On Android phones and tablets you can open, view, edit and save |
+| Browser | **Chrome or Edge (recommended)**. In other browsers, saving works as a download                                      |
+| Chart   | A Malody V **Slide** chart with **Free Mode on** (the switch in the chart editor). You open the whole song folder    |
+| Game    | To check your work in the game, select Extra-Slide v3 as the skin                                                    |
 
-Nothing to install: just open the page. Your charts and files are never uploaded; everything runs on your computer.
+Nothing to install: just open the page. You can also install it as an app from the browser menu. Your charts and files are never uploaded; everything runs on your computer.
 
 ## Getting started
+
+If you only have a song and no chart yet, see [Your first chart](quickstart.md).
 
 1. Click **Open chart folder** (in the middle or at the top left) and choose the song folder that contains the chart (`.mc`) → [Open and save](open-save.md)
 2. Place elements on the timeline on the left and adjust values in Properties at the bottom right → [Timeline](timeline.md) / [Properties and elements](properties.md)
@@ -37,8 +39,17 @@ Drag the gaps between panels to resize them.
 
 The Help (?) menu opens this guide, the release notes and the licenses. The release notes also appear the first time you open a new version.
 
+## Without a network connection
+
+Once you have opened it, it also opens without a network connection (this guide too).
+When a new version is out, it is downloaded in the background when you open the page, and is used **the next time you open it after closing every tab (and the installed app)**.
+
+If it stays on the old version, close every ES3 Studio tab and the app, then open it again.
+If that does not help, clear this site's data in the browser settings (charts saved in the browser are deleted too, so export them first).
+
 ## Pages
 
+- [Your first chart](quickstart.md) — from a song to a chart you play in the game
 - [Open and save](open-save.md) — opening a chart folder, which files are read, how to save
 - [Timeline](timeline.md) — placing and moving elements, snapping, playback, keyboard shortcuts
 - [Properties and elements](properties.md) — editing values and the kinds of elements
